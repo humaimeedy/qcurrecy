@@ -1,0 +1,58 @@
+experiment_id: qcurrency_c7_qt1_v2
+seed: 4355592
+calibration:
+  shots: 20000
+  profiles:
+    - name: ideal
+      depolarizing_error: 0.0
+      readout_error: 0.0
+    - name: moderate
+      depolarizing_error: 0.01
+      readout_error: 0.01
+    - name: stressed
+      depolarizing_error: 0.03
+      readout_error: 0.03
+protocol:
+  gamma_detection: 0.75
+  gamma_error: 0.08
+  maximum_check_shortfall_probability: 0.001
+  detection_probability: 0.90
+  token_sizes: [128, 512, 2048, 8192]
+simulation:
+  trials:
+    small: 4000
+    large: 1500
+  large_size_cutoff: 8192
+  loss_probabilities: [0.25, 0.50, 0.75, 0.90]
+  loss_gamma_detection: 0.40
+  error_thresholds: [0.00, 0.02, 0.05, 0.08, 0.10, 0.15, 0.20]
+  threshold_token_size: 512
+  threshold_trials: 4000
+benchmark:
+  token_sizes: [128, 512, 2048, 8192]
+  direct_repetitions: 1000
+  api_repetitions: 100
+  injected_round_trip_ms: [0, 10, 25, 50, 100]
+ibm:
+  shots: 1024
+  max_execution_time_seconds: 60
+  optimization_level: 1
+  circuits:
+    - prep_basis: 0
+      prep_bit: 0
+      measurement: z
+    - prep_basis: 0
+      prep_bit: 1
+      measurement: z
+    - prep_basis: 1
+      prep_bit: 0
+      measurement: x
+    - prep_basis: 1
+      prep_bit: 1
+      measurement: x
+    - prep_basis: 0
+      prep_bit: 0
+      measurement: breidbart
+    - prep_basis: 1
+      prep_bit: 0
+      measurement: breidbart

@@ -1,0 +1,42 @@
+{
+  "pipeline": [
+    "FastAPI prepare",
+    "holder wallet fixes one QT1 presentation candidate",
+    "QPS accepts one blind QT1 route",
+    "recipient-local verification",
+    "EIP-712 recipient certificate",
+    "Hardhat canonical redemption"
+  ],
+  "apiMs": {
+    "prepare": 68.46309999999994,
+    "present": 15.081000000000131,
+    "route": 12.382900000000518,
+    "verify": 22.67780000000039
+  },
+  "binding": {
+    "preparationCommitment": "0x92f27165c904482bea397f46d131d5e381d9688e957e0ad0443a6b78ed829433",
+    "routingBit": 0,
+    "routingCommitment": "0x81c83aed04debbdfe18afa07daa561555a88292c37cc270465b37d89af7c87db",
+    "preparationMatches": true,
+    "blindRouteMatches": true
+  },
+  "verification": {
+    "accepted": true,
+    "detectedCount": 1874,
+    "checkCount": 963,
+    "minimumCheckCount": 707,
+    "errorCount": 18,
+    "errorRate": 0.018691588785046728
+  },
+  "gas": {
+    "createPreparingToken": "294262",
+    "activateToken": "41134",
+    "redeemWithCertificate": "107219"
+  },
+  "finalState": 4,
+  "reserveInvariant": {
+    "totalReserve": "1000000",
+    "accountedReserve": "1000000",
+    "holds": true
+  }
+}

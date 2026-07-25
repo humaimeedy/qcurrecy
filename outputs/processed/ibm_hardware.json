@@ -1,0 +1,122 @@
+{
+  "executed_on": "ibm_marrakesh",
+  "job_id": "d9h9pkjsbqfc73epp1l0",
+  "submitted_utc": "2026-07-23T23:00:44.260488+00:00",
+  "circuits": 6,
+  "shots_per_circuit": 1024,
+  "counts": [
+    {
+      "0": 1024
+    },
+    {
+      "1": 1014,
+      "0": 10
+    },
+    {
+      "0": 1024
+    },
+    {
+      "1": 1018,
+      "0": 6
+    },
+    {
+      "0": 844,
+      "1": 180
+    },
+    {
+      "0": 880,
+      "1": 144
+    }
+  ],
+  "job_metrics": {
+    "caller": "qiskit_ibm_runtime~sampler.py",
+    "qiskit_version": "qiskit_ibm_runtime-0.48.0,qiskit-2.5.1*,qiskit_aer-0.17.2*",
+    "timestamps": {
+      "created": "2026-07-23T22:59:30.221852Z",
+      "finished": "2026-07-23T23:00:43.343934Z",
+      "running": "2026-07-23T23:00:31.689004Z"
+    },
+    "usage": {
+      "qpu_charge_time_seconds": 4,
+      "status": "complete"
+    },
+    "circuits_execution_time_ns": 1604625408
+  },
+  "analysis": {
+    "per_circuit": [
+      {
+        "prep_basis": 0,
+        "prep_bit": 0,
+        "measurement": "z",
+        "shots": 1024,
+        "correct_count": 1024,
+        "correct_rate": 1.0
+      },
+      {
+        "prep_basis": 0,
+        "prep_bit": 1,
+        "measurement": "z",
+        "shots": 1024,
+        "correct_count": 1014,
+        "correct_rate": 0.990234375
+      },
+      {
+        "prep_basis": 1,
+        "prep_bit": 0,
+        "measurement": "x",
+        "shots": 1024,
+        "correct_count": 1024,
+        "correct_rate": 1.0
+      },
+      {
+        "prep_basis": 1,
+        "prep_bit": 1,
+        "measurement": "x",
+        "shots": 1024,
+        "correct_count": 1018,
+        "correct_rate": 0.994140625
+      },
+      {
+        "prep_basis": 0,
+        "prep_bit": 0,
+        "measurement": "breidbart",
+        "shots": 1024,
+        "correct_count": 844,
+        "correct_rate": 0.82421875
+      },
+      {
+        "prep_basis": 1,
+        "prep_bit": 0,
+        "measurement": "breidbart",
+        "shots": 1024,
+        "correct_count": 880,
+        "correct_rate": 0.859375
+      }
+    ],
+    "matched_basis": {
+      "circuits": 4,
+      "shots": 4096,
+      "correct_count": 4080,
+      "error_count": 16,
+      "correct_rate": 0.99609375,
+      "error_rate": 0.00390625,
+      "wilson_95_correct_rate": [
+        0.9936637657680687,
+        0.9975940769605611
+      ]
+    },
+    "breidbart": {
+      "circuits": 2,
+      "shots": 2048,
+      "correct_count": 1724,
+      "error_count": 324,
+      "correct_rate": 0.841796875,
+      "error_rate": 0.158203125,
+      "wilson_95_correct_rate": [
+        0.8253538108117264,
+        0.8569601145559074
+      ],
+      "ideal_correct_rate": 0.8535533905932737
+    }
+  }
+}

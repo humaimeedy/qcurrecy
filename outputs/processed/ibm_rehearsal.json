@@ -1,0 +1,30 @@
+{
+  "executed_on": "qiskit_aer",
+  "circuits": 6,
+  "shots_per_circuit": 1024,
+  "total_shots": 6144,
+  "max_depth": 2,
+  "counts": [
+    {
+      "0": 1024
+    },
+    {
+      "1": 1024
+    },
+    {
+      "0": 1024
+    },
+    {
+      "1": 1024
+    },
+    {
+      "0": 875,
+      "1": 149
+    },
+    {
+      "0": 886,
+      "1": 138
+    }
+  ],
+  "qpu_execution_not_performed": true
+}

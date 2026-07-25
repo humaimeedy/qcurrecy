@@ -1,0 +1,14 @@
+{
+  "chainId": "31337",
+  "gas": {
+    "depositReserve": "89785",
+    "createPreparingToken": "294274",
+    "activateToken": "41146",
+    "redeemWithCertificate": "107243"
+  },
+  "reserveInvariant": {
+    "totalReserve": "1000000",
+    "accountedReserve": "1000000",
+    "holds": true
+  }
+}

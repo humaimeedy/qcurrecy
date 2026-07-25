@@ -1,0 +1,47 @@
+# Python environments and generated caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# JavaScript dependencies and build products
+node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/dist/
+dashboard/.vinext/
+dashboard/.wrangler/
+hardhat/artifacts/
+hardhat/cache/
+hardhat/types/
+hardhat/typechain-types/
+
+# Local deployment, runtime, and temporary files
+dashboard/.openai/
+dashboard/tmp/
+dashboard/work/
+tmp/
+tools/
+*.log
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+apikey.json
+*apikey*.json
+*.pem
+*.key
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local supplementary archives are not part of the repository
+QCurrency_Supplementary_S1.zip
+QCurrency_Supplementary_S1_SHA256.txt
