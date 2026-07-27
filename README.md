@@ -113,7 +113,7 @@ Set-Location dashboard
 npm run dev
 ```
 
-Open <http://localhost:3000>. No ChatGPT, GitHub, or IBM sign-in is required.
+Open <http://localhost:3000>. No sign-in is required.
 
 The dashboard first asks how many recipients are possible. “Prepare and lock
 Q-token” fixes the quantum transcript, deploys the contract, deposits reserve,
