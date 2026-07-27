@@ -1,232 +1,192 @@
 # Q-Currency Research Prototype
 
-This repository contains the complete reproducible prototype and evaluation
-package for **Q-Currency: A Reserve-Backed Quantum S-Token Architecture for
-Permissioned Blockchain Settlement**.
+This repository contains the reproducible prototype and evaluation package for
+**Q-Currency: A Quantum-Assisted Architecture for Blockchain-Based Settlement
+Verification**.
 
-Q-Currency combines a practical two-recipient QT1 S-token flow with a
-reserve-backed permissioned settlement contract. A token is prepared before
-payment, the holder later selects one eligible recipient through a blind
-one-time routing instruction, the selected recipient verifies the presentation
-locally, and the blockchain enforces reserve conservation and one canonical
-redemption.
+Q-Currency combines advance quantum S-token evidence with a reserve-backed,
+permissioned settlement contract. An issuer locks reserve and prepares a
+Q-token for an ordered set of possible recipients. The holder selects exactly
+one recipient after preparation, that recipient verifies the evidence locally,
+and the contract records one canonical redemption.
 
-The repository includes the Python/Qiskit simulation, FastAPI protocol service,
-Solidity contract, Hardhat tests and benchmarks, the connected API-to-contract
-run, a localhost dashboard, saved experimental outputs, and the limited IBM
-Quantum hardware evidence reported by the study.
+## Multi-recipient protocol
 
-## Research scope
+The implementation supports 2–256 possible recipients per token. The default is
+two. For a policy containing \(J\) recipients, the token uses
+\(M=\lceil\log_2 J\rceil\) independent QT1 blocks of \(N\) states each:
 
-This is a research prototype, not a production payment network. It evaluates:
+| Possible recipients \(J\) | Routing width \(M\) | Total states |
+| ---: | ---: | ---: |
+| 2 | 1 | \(N\) |
+| 3 | 2 | \(2N\) |
+| 5 | 3 | \(3N\) |
+| 7 | 3 | \(3N\) |
+| 256 | 8 | \(8N\) |
 
-- immutable QT1 Stage-I preparation and one-time blind Stage-II routing;
-- honest, Breidbart, and random presentation strategies;
-- controlled noise, loss, token-size, and threshold conditions;
-- recipient-local verification without a presentation-time shared-state lookup;
-- token-specific recipient policy, replay protection, revocation-safe claiming,
-  and reserve conservation in Solidity;
-- Python API latency and verification throughput;
-- contract gas use and a connected FastAPI-to-Hardhat redemption; and
-- shallow BB84 and Breidbart primitives on IBM Quantum hardware.
+Labels 0–255 fit in one byte. The one-time Stage-II instruction is also encoded
+as one byte, with only the lowest \(M\) bits active. Increasing \(J\) therefore
+increases preparation, transcript storage, and selected-recipient verification
+according to \(M\), while contract creation additionally records all \(J\)
+label-to-address bindings.
 
-It does not demonstrate physical multi-site separation, production key custody,
-wide-area quantum networking, financial-scale throughput, or a complete
-cryptographic security proof.
+The ordered recipient set is fixed before activation. Recipient selection
+remains open until Stage II. The selected label and address are jointly bound
+to the recipient-signed EIP-712 certificate. After one successful redemption,
+the contract rejects every alternative label.
 
-## Repository structure
+## Included components
 
 | Path | Purpose |
 | --- | --- |
-| `src/qcurrency_experiments/` | QT1 model, Qiskit Aer calibration, simulation, FastAPI service, statistics, plots, benchmarks, and optional IBM scripts |
-| `tests/` | Python protocol, API, privacy, tampering, and IBM result-validation tests |
-| `configs/experiment.yaml` | Reproducible parameters and random seed |
-| `hardhat/` | Solidity settlement contract, tests, gas benchmark, and connected API-to-contract script |
-| `dashboard/` | Local Next.js interface for the live FastAPI protocol runner and saved evidence |
-| `outputs/raw/` | Saved Aer calibration probabilities |
-| `outputs/processed/` | Saved simulation, performance, contract, end-to-end, and IBM results |
-| `outputs/metadata/` | Recorded execution environment |
-| `outputs/figures/` | Generated PNG and PDF evaluation figures |
-| `EXPERIMENTS.md` | Experimental design and metric definitions |
-| `REPRODUCIBILITY.md` | Clean-environment reproduction and validation guide |
-| `PAPER_CODE_TRACEABILITY.md` | Mapping between manuscript claims, code, tests, and artifacts |
+| `src/qcurrency_experiments/` | QT1 model, Aer calibration, simulation, FastAPI service, statistics, plots, and benchmarks |
+| `tests/` | Python protocol, API, privacy, routing, and tampering tests |
+| `configs/experiment.yaml` | Authoritative random seed, recipient counts, token sizes, thresholds, and repetitions |
+| `hardhat/` | Solidity contract, tests, gas benchmark, and API-to-contract run |
+| `dashboard/` | Local two-stage Next.js interface connected to FastAPI and Hardhat |
+| `outputs/` | Saved calibration, processed results, metadata, and generated figures |
+| `EXPERIMENTS.md` | Experiment definitions and metric boundaries |
+| `REPRODUCIBILITY.md` | Clean-environment validation instructions |
+| `PAPER_CODE_TRACEABILITY.md` | Manuscript-claim-to-artifact mapping |
 
-## Prerequisites
+## Scope
 
-The validated Windows environment used:
+The prototype evaluates:
 
-- Python 3.12;
-- Node.js 22 or later with npm;
-- pnpm 11; and
-- Git.
+- immutable multi-block Stage-I preparation and one-time blind Stage-II routing;
+- deferred choice among 2–256 token-specific recipients;
+- per-block detection, minimum-check, and error thresholds;
+- honest, Breidbart, and random presentation strategies;
+- \(J=\{2,3,5,7\}\) across \(N=\{128,512,2048,8192\}\);
+- local verification latency, throughput, preparation time, and transcript size;
+- ordered label-to-address policy, replay protection, certificate timing,
+  revocation-safe claiming, single redemption, and reserve conservation; and
+- a limited shallow-circuit IBM Quantum spot-check.
 
-The recorded package and machine details are in
-`outputs/metadata/environment.json`.
+The implementation is a research prototype. Contract execution uses a local
+Hardhat chain as a reproducible stand-in for a permissioned EVM ledger; a Besu
+deployment is outside the executed scope. Physical multi-site separation,
+production custody, wide-area quantum communication, and financial-scale
+operation remain future validation work.
 
-## Install
+## Prerequisites and installation
 
-Open PowerShell in the cloned repository root.
-
-Create the Python environment:
+The validated environment uses Python 3.12, Node.js 22 or later, npm, and pnpm
+11. From the repository root:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -e ".[test]"
-```
 
-Install the locked dashboard dependencies:
-
-```powershell
 Set-Location dashboard
 npm ci
-Set-Location ..
-```
-
-Install the locked smart-contract dependencies:
-
-```powershell
-Set-Location hardhat
+Set-Location ..\hardhat
 pnpm install --frozen-lockfile
 Set-Location ..
 ```
 
-On Linux or macOS, replace `.\.venv\Scripts\python.exe` with
-`.venv/bin/python`.
+On Linux or macOS, use `.venv/bin/python` in place of
+`.\.venv\Scripts\python.exe`.
 
-## Run the localhost prototype
+## Run the complete localhost prototype
 
-The interactive prototype uses two local processes.
+Open three terminals in the repository.
 
-### 1. Start the FastAPI protocol service
-
-From the repository root:
+1. Start FastAPI:
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn qcurrency_experiments.server:app --host 127.0.0.1 --port 8765
 ```
 
-The health endpoint is available at <http://127.0.0.1:8765/health>.
+2. Start the local Hardhat chain:
 
-### 2. Start the dashboard
+```powershell
+Set-Location hardhat
+pnpm hardhat node
+```
 
-In a second PowerShell window:
+3. Start the dashboard:
 
 ```powershell
 Set-Location dashboard
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. No ChatGPT, GitHub, or IBM sign-in is required.
 
-The dashboard calls the real local `/prepare`, `/present`, `/route`, and
-`/verify/local` endpoints. It also displays the saved contract, simulation,
-performance, and IBM evidence. It requires no ChatGPT, GitHub, or IBM sign-in.
-
-Stop either local service with `Ctrl+C`.
+The dashboard first asks how many recipients are possible. “Prepare and lock
+Q-token” fixes the quantum transcript, deploys the contract, deposits reserve,
+records the ordered recipient policy, and activates the token. Only then does
+the recipient selector become available. “Route, verify, and settle” executes
+the blind route, per-block local verification, EIP-712 signature, canonical
+redemption, reserve-invariant check, and rejection checks for the remaining
+\(J-1\) labels.
 
 ## Validate the implementation
 
-### Python protocol and API tests
-
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-```
 
-### Dashboard build and tests
-
-```powershell
 Set-Location dashboard
 npm test
-Set-Location ..
-```
-
-### Solidity build, tests, and gas benchmark
-
-```powershell
-Set-Location hardhat
+Set-Location ..\hardhat
 pnpm run build
 pnpm test
 pnpm benchmark
 Set-Location ..
 ```
 
-## Reproduce the local experiments
+The current suites contain 16 Python tests and 17 Solidity tests.
 
-The full local simulation uses the fixed parameters and seed in
-`configs/experiment.yaml`:
+## Regenerate local experiments
 
 ```powershell
 .\.venv\Scripts\python.exe -m qcurrency_experiments.run_all
 ```
 
-The command regenerates the local calibration, processed CSV/JSON results,
-metadata, and evaluation figures under `outputs/`. Because stochastic
-experiments and software environments can differ, compare regenerated artifacts
-with the committed results and recorded environment rather than assuming
-byte-identical files across platforms.
+This preserves the original two-recipient size, attack, noise, loss, threshold,
+throughput, and API comparisons and adds the \(J=\{2,3,5,7\}\) security and
+resource grid at every configured \(N\). Generated artifacts are written under
+`outputs/`.
 
-## Run the connected API-to-contract flow
+## Run the independent API-to-contract flow
 
-Keep the FastAPI service running on port `8765`. In another PowerShell window:
+Keep FastAPI running, then execute:
 
 ```powershell
 Set-Location hardhat
 pnpm e2e
 ```
 
-This run prepares and routes a token through the Python service, verifies the
-recipient presentation, signs the recipient-bound EIP-712 certificate, redeems
-the token on the local Hardhat network, and checks the reserve invariant.
+The script prepares a five-recipient token, selects label 3 after preparation,
+verifies it locally, redeems it on Hardhat, rejects labels 0, 1, 2, and 4, and
+checks reserve conservation.
 
 ## Optional IBM Quantum experiment
 
-The complete parameter study runs locally with Qiskit Aer. IBM hardware access
-is optional and is used only for six shallow circuits.
-
-Install the IBM extra:
+All parameter sweeps run locally. IBM access is optional and limited to the
+saved six-circuit primitive spot-check.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e ".[test,ibm]"
-```
-
-Rehearse without QPU use:
-
-```powershell
 .\.venv\Scripts\python.exe -m qcurrency_experiments.ibm_rehearsal
-```
-
-Save an IBM account through Qiskit's hidden prompt:
-
-```powershell
 .\.venv\Scripts\python.exe -m qcurrency_experiments.ibm_save_account
-```
-
-Inspect the safe account summary, then run only when QPU use is intended:
-
-```powershell
 .\.venv\Scripts\python.exe -m qcurrency_experiments.ibm_hardware
-.\.venv\Scripts\python.exe -m qcurrency_experiments.ibm_hardware --execute
 ```
 
-No IBM API key, service credential, blockchain wallet key, or other secret is
-stored in this repository. IBM credentials remain in the user's local Qiskit
-configuration.
+Only run `ibm_hardware --execute` when new QPU use is explicitly intended. IBM
+credentials remain in the user’s local Qiskit configuration and are excluded
+from the repository.
 
-## Protocol and evidence boundaries
+## Evidence boundaries
 
-- The holder and QPS maintain logically separate views within one FastAPI
-  process; the prototype does not demonstrate physical process isolation.
-- The QPS receives the token identifier and blind routing bit
-  \(c=b\mathbin{\mathrm{xor}}z\), but not the recipient \(b\) or secret \(z\).
-- The API rejects a second wallet presentation candidate, a second QPS route,
-  recipient information sent to the QPS route endpoint, policy overrides, and
-  preparation-transcript tampering.
-- Saved zero-dual-event observations are empirical results under the configured
-  attack and thresholds, not proofs of zero attack probability.
-- The IBM experiment validates shallow primitives only; it is not a complete
-  S-token execution, security proof, network deployment, or scalability test.
-
-For the exact assumptions, metrics, commands, and expected artifacts, see
-`EXPERIMENTS.md`, `REPRODUCIBILITY.md`, and
-`PAPER_CODE_TRACEABILITY.md`.
+- The holder, QPS, and recipient roles are logically separated in the local
+  prototype; the dashboard and API do not claim physical separation.
+- The QPS receives `(qid, routing_vector)` and enforces one route while remaining
+  blind to the recipient label and holder selection secret.
+- `N` is the number of quantum states in each QT1 block, not a user count.
+- Zero observed conflict events are accompanied by Wilson confidence bounds and
+  do not establish zero protocol attack probability.
+- The IBM artifact validates shallow primitives rather than a complete
+  multi-recipient token.

@@ -55,10 +55,11 @@ pnpm benchmark
 Set-Location ..
 ```
 
-These suites cover immutable preparation, blind one-time routing, recipient
-privacy at the QPS interface, recipient-dependent evidence, transcript
-tampering, token-specific eligibility, certificate timing, replay resistance,
-future-effective revocation, and reserve conservation.
+The 16 Python and 17 Solidity tests cover immutable multi-block preparation,
+blind one-byte routing, deferred choice, QPS-interface privacy, transcript and
+recipient-label tampering, ordered token-specific eligibility, per-block
+thresholds, certificate timing, replay resistance, future-effective revocation,
+single redemption, the 256-recipient limit, and reserve conservation.
 
 ## 3. Local experiment regeneration
 
@@ -79,6 +80,9 @@ The principal generated artifacts are:
 | --- | --- |
 | `outputs/raw/aer_calibration.json` | Aer-derived conditional outcome probabilities |
 | `outputs/processed/size_attack_sweep.csv` | Token size and presentation-strategy results |
+| `outputs/processed/recipient_scaling_sweep.csv` | Multi-recipient correctness and conflict summaries for every \(J,N\) pair |
+| `outputs/processed/recipient_pair_sweep.csv` | Pairwise conflicts and recipient-label Hamming distances |
+| `outputs/processed/recipient_resource_scaling.csv` | Preparation, transcript, and verification scaling |
 | `outputs/processed/noise_loss_sweep.csv` | Noise and detection-loss conditions |
 | `outputs/processed/threshold_tradeoff.csv` | Availability-security threshold sweep |
 | `outputs/processed/direct_throughput.csv` | Direct local-verification measurements |
@@ -107,23 +111,34 @@ pnpm e2e
 ```
 
 The resulting record is written to
-`outputs/processed/e2e_api_hardhat.json`. It binds the Python preparation and
-blind route to recipient-local verification and the Solidity redemption while
-checking that deposited reserve equals available reserve plus active-token value
-plus settled value.
+`outputs/processed/e2e_api_hardhat.json`. It prepares five possible recipients,
+selects label 3 after preparation, binds the one-byte blind route to per-block
+local verification and the Solidity certificate, rejects all four alternative
+labels after redemption, and checks reserve conservation.
 
-## 5. Local dashboard
+## 5. Complete local dashboard
 
-With the API running, start the dashboard:
+With the API running, start the local Hardhat node in a second terminal:
+
+```powershell
+Set-Location hardhat
+pnpm hardhat node
+```
+
+Start the dashboard in a third terminal:
 
 ```powershell
 Set-Location dashboard
 npm run dev
 ```
 
-Open <http://localhost:3000>. A successful live run executes the actual local
-API endpoints. The contract, performance, and IBM panels display committed
-evidence and clearly distinguish it from the current live API session.
+Open <http://localhost:3000>. The first action prepares all \(M\) blocks,
+deploys the Solidity contract, deposits reserve, binds the ordered recipient
+set, and activates the token. Recipient selection is enabled only after this
+stage. The second action performs routing, local verification, EIP-712 signing,
+Hardhat redemption, competing-label rejection checks, and the reserve-invariant
+check. Hardhat is a reproducible local EVM environment; no Besu network is
+executed.
 
 ## 6. Optional IBM hardware evidence
 
@@ -166,9 +181,10 @@ and manuscript statement remain mutually consistent.
 
 ## 8. Interpretation limits
 
-The implementation demonstrates a logically separated two-stage protocol in a
-single experimental process. It does not physically validate spacelike
-separation, independent recipient infrastructure, QPS hardware protection,
-bounded revocation-message delivery, wide-area routing delay, production key
-custody, or financial-network scalability. The empirical attack sweeps do not
-instantiate the protocol-level unforgeability or privacy parameters.
+The implementation demonstrates a logically separated two-stage protocol and
+configurable recipient policy in local processes. It does not physically
+validate spacelike separation, independent recipient infrastructure, QPS
+hardware protection, bounded revocation-message delivery, wide-area routing
+delay, production key custody, Besu deployment, or financial-network
+scalability. The empirical attack sweeps do not instantiate protocol-level
+unforgeability or privacy parameters.

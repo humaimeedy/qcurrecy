@@ -171,16 +171,136 @@ def plot_throughput(records: list[dict], output: Path) -> None:
     _save(figure, output)
 
 
+def plot_multi_recipient_security(records: list[dict], output: Path) -> None:
+    figure, axes = plt.subplots(1, 2, figsize=(10.0, 4.0))
+    token_sizes = sorted({int(row["token_size"]) for row in records})
+    for token_size in token_sizes:
+        honest = sorted(
+            [
+                row
+                for row in records
+                if row["mode"] == "honest"
+                and int(row["token_size"]) == token_size
+            ],
+            key=lambda row: int(row["recipient_count"]),
+        )
+        attack = sorted(
+            [
+                row
+                for row in records
+                if row["mode"] == "breidbart"
+                and int(row["token_size"]) == token_size
+            ],
+            key=lambda row: int(row["recipient_count"]),
+        )
+        axes[0].plot(
+            [int(row["recipient_count"]) for row in honest],
+            [float(row["intended_accept_rate"]) for row in honest],
+            marker="o",
+            label=f"N={token_size:,}",
+        )
+        attack_y = [
+            float(row["dual_accept_rate"])
+            if float(row["dual_accept_rate"]) > 0.0
+            else float(row["dual_ci_high"])
+            for row in attack
+        ]
+        axes[1].plot(
+            [int(row["recipient_count"]) for row in attack],
+            attack_y,
+            marker="s",
+            label=f"N={token_size:,}",
+        )
+
+    axes[0].set_ylim(-0.03, 1.03)
+    axes[0].set_xlabel("Possible recipients, $J$")
+    axes[0].set_ylabel("Intended-recipient acceptance")
+    axes[0].set_title("(a) Honest correctness")
+    axes[1].set_yscale("log")
+    axes[1].set_xlabel("Possible recipients, $J$")
+    axes[1].set_ylabel("Conflict probability or 95% upper endpoint")
+    axes[1].set_title("(b) Breidbart conflicting presentation")
+    for axis in axes:
+        axis.set_xticks([2, 3, 5, 7])
+        axis.grid(True, which="both", alpha=0.22)
+        axis.legend(fontsize=8)
+    figure.tight_layout()
+    _save(figure, output)
+
+
+def plot_multi_recipient_scaling(records: list[dict], output: Path) -> None:
+    figure, axes = plt.subplots(1, 2, figsize=(10.0, 4.0))
+    token_sizes = sorted({int(row["token_size"]) for row in records})
+    for token_size in token_sizes:
+        selected = sorted(
+            [row for row in records if int(row["token_size"]) == token_size],
+            key=lambda row: int(row["recipient_count"]),
+        )
+        axes[0].plot(
+            [int(row["recipient_count"]) for row in selected],
+            [int(row["total_quantum_states"]) for row in selected],
+            marker="o",
+            label=f"N={token_size:,}",
+        )
+
+    timing = sorted(
+        [row for row in records if int(row["token_size"]) == 2048],
+        key=lambda row: int(row["recipient_count"]),
+    )
+    axes[1].plot(
+        [int(row["recipient_count"]) for row in timing],
+        [float(row["preparation_median_ms"]) for row in timing],
+        marker="o",
+        label="Preparation",
+        color="#b22222",
+    )
+    axes[1].plot(
+        [int(row["recipient_count"]) for row in timing],
+        [float(row["verification_median_ms"]) for row in timing],
+        marker="s",
+        label="Selected-recipient verification",
+        color="#1f77b4",
+    )
+    axes[0].set_yscale("log", base=2)
+    axes[0].set_xlabel("Possible recipients, $J$")
+    axes[0].set_ylabel("Total prepared quantum states, $M N$")
+    axes[0].set_title("(a) Quantum-state resource scaling")
+    axes[1].set_yscale("log")
+    axes[1].set_xlabel("Possible recipients, $J$")
+    axes[1].set_ylabel("Median local time (ms)")
+    axes[1].set_title("(b) Measured time at $N=2{,}048$")
+    for axis in axes:
+        axis.set_xticks([2, 3, 5, 7])
+        axis.grid(True, which="both", alpha=0.22)
+        axis.legend(fontsize=8)
+    figure.tight_layout()
+    _save(figure, output)
+
+
 def generate_all(output_root: Path) -> None:
     size_records = read_csv(output_root / "processed" / "size_attack_sweep.csv")
     noise_records = read_csv(output_root / "processed" / "noise_loss_sweep.csv")
     latency_records = read_csv(output_root / "processed" / "api_latency.csv")
     throughput_records = read_csv(output_root / "processed" / "direct_throughput.csv")
+    recipient_records = read_csv(
+        output_root / "processed" / "recipient_scaling_sweep.csv"
+    )
+    recipient_resource_records = read_csv(
+        output_root / "processed" / "recipient_resource_scaling.csv"
+    )
     figure_root = output_root / "figures"
     plot_security(size_records, figure_root / "dual_presentation_security")
     plot_noise(noise_records, figure_root / "noise_and_loss")
     plot_latency(latency_records, figure_root / "latency_comparison")
     plot_throughput(throughput_records, figure_root / "verification_throughput")
+    plot_multi_recipient_security(
+        recipient_records,
+        figure_root / "multi_recipient_security",
+    )
+    plot_multi_recipient_scaling(
+        recipient_resource_records,
+        figure_root / "multi_recipient_scaling",
+    )
     plot_protocol_summary(
         size_records,
         noise_records,

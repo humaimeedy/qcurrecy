@@ -1,7 +1,7 @@
 {
-  "experiment_id": "qcurrency_c7_qt1_v2",
-  "completed_utc": "2026-07-25T13:39:43.372715+00:00",
-  "config_sha256": "a08ab6faf9ab4d0c62378cc2f2dcbc0dec396519a22bb2906010011ea431d6a4",
+  "experiment_id": "qcurrency_multi_recipient_qt1_v3",
+  "completed_utc": "2026-07-27T16:52:52.955546+00:00",
+  "config_sha256": "633cc329326db71baf22ca1e43987875b430fba00e81ea449139d35921eeb93a",
   "python": "3.12.13 (main, Mar  3 2026, 15:01:35) [MSC v.1944 64 bit (AMD64)]",
   "platform": "Windows-11-10.0.26200-SP0",
   "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",

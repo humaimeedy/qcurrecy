@@ -1,14 +1,62 @@
 {
   "chainId": "31337",
+  "executionEnvironment": "local Hardhat simulated permissioned settlement",
+  "recipientCounts": [
+    2,
+    3,
+    5,
+    7
+  ],
+  "defaultRecipientCount": 2,
+  "maximumRecipientCount": 256,
   "gas": {
-    "depositReserve": "89785",
-    "createPreparingToken": "294274",
-    "activateToken": "41146",
-    "redeemWithCertificate": "107243"
+    "depositReserve": "89851",
+    "byRecipientCount": {
+      "2": {
+        "recipientCount": 2,
+        "routeWidth": 1,
+        "tokenSizePerBlock": 2048,
+        "totalQuantumStates": 2048,
+        "selectedLabel": 1,
+        "createPreparingToken": "391650",
+        "activateToken": "41212",
+        "redeemWithCertificate": "113489"
+      },
+      "3": {
+        "recipientCount": 3,
+        "routeWidth": 2,
+        "tokenSizePerBlock": 2048,
+        "totalQuantumStates": 4096,
+        "selectedLabel": 2,
+        "createPreparingToken": "443332",
+        "activateToken": "41212",
+        "redeemWithCertificate": "113477"
+      },
+      "5": {
+        "recipientCount": 5,
+        "routeWidth": 3,
+        "tokenSizePerBlock": 2048,
+        "totalQuantumStates": 6144,
+        "selectedLabel": 4,
+        "createPreparingToken": "546642",
+        "activateToken": "41200",
+        "redeemWithCertificate": "113477"
+      },
+      "7": {
+        "recipientCount": 7,
+        "routeWidth": 3,
+        "tokenSizePerBlock": 2048,
+        "totalQuantumStates": 6144,
+        "selectedLabel": 6,
+        "createPreparingToken": "645062",
+        "activateToken": "41200",
+        "redeemWithCertificate": "113441"
+      }
+    }
   },
   "reserveInvariant": {
-    "totalReserve": "1000000",
-    "accountedReserve": "1000000",
+    "totalReserve": "400000",
+    "accountedReserve": "400000",
     "holds": true
   }
 }

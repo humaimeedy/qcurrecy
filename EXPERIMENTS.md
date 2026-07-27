@@ -1,42 +1,99 @@
 # Experiment specification
 
+## Common protocol parameters
+
+The default recipient count is \(J=2\); the implementation accepts
+\(2\leq J\leq256\). For each token, \(M=\lceil\log_2J\rceil\) independent QT1
+blocks contain \(N\) states each. Each verification decision applies the
+detection, minimum-check, and error thresholds to every block. The configured
+sizes are \(N\in\{128,512,2048,8192\}\).
+
 ## E1: circuit calibration
 
-Twelve single-qubit circuits cover both BB84 preparation bases, both preparation bits, and Z, X, or Breidbart measurement. Each circuit uses 20,000 shots under ideal, moderate, and stressed Aer profiles.
+Twelve single-qubit circuits cover both BB84 preparation bases, both bits, and
+Z, X, or Breidbart measurement. Each circuit uses 20,000 shots under ideal,
+moderate, and stressed Aer profiles.
 
-## E2: honest correctness and token size
+## E2: two-recipient correctness and token size
 
-For each `N` in 128, 512, 2048, and 8192, the simulation measures intended-recipient acceptance, wrong-recipient acceptance, checked-set size, undersized-check rejection, and verification error. It uses 4,000 trials except at `N=8192`, which uses 1,500. The model parameter `n_min` is instantiated as 33, 162, 707, and 2,951, respectively, using a prespecified maximum honest check-set shortfall probability of 0.001 at the policy's minimum detection count.
+The preserved baseline evaluates honest, Breidbart, and random strategies at
+\(J=2\) for every configured \(N\). It uses 4,000 trials except at \(N=8192\),
+which uses 1,500. The per-block `n_min` values are 33, 162, 707, and 2,951,
+derived from a maximum honest check-set shortfall probability of 0.001.
 
-## E3: conflicting presentation
+## E3: multi-recipient security
 
-The simulation evaluates honest-copy, Breidbart, and random-evidence strategies at two complementary recipient endpoints. Both checks use one immutable Stage-I transcript and one common Stage-II routing instruction. The primary metric is joint acceptance. Wilson 95% intervals are reported, including an upper endpoint when zero events are observed; these finite attack-specific results do not instantiate the protocol-level unforgeability parameter.
+The new grid evaluates \(J\in\{2,3,5,7\}\) at every configured \(N\) under
+moderate noise and honest, Breidbart, and random strategies. Each immutable
+Stage-I transcript is checked at all \(J\) labels. The outputs report:
+
+- intended-recipient acceptance;
+- wrong-label acceptance over all \(J-1\) alternatives;
+- any wrong-label acceptance per trial;
+- any conflicting trial in which at least two labels accept;
+- every recipient-pair conflict rate, including label Hamming distance; and
+- Wilson 95% intervals for intended and conflicting acceptance.
+
+Zero observed conflicts retain a positive finite-sample upper endpoint and do
+not instantiate a protocol-level unforgeability parameter.
 
 ## E4: noise, loss, and threshold sensitivity
 
-The experiment reports honest error under the three Aer profiles, abort behavior as detection probability changes, and the robustness-security trade-off for error thresholds from 0 to 0.20.
+The preserved experiment reports honest error under three Aer profiles, abort
+behavior as detection probability changes, and the robustness-security
+trade-off for error thresholds from 0 to 0.20.
 
-## E5: local verification performance
+## E5: local performance and resource scaling
 
-Direct verification uses 1,000 repetitions per token size. Reported throughput is the inverse mean execution time for the local vectorized decision function and excludes communication, preparation, signing, persistence, and settlement.
+The original direct-verification benchmark uses 1,000 repetitions per \(N\) at
+\(J=2\). The multi-recipient benchmark adds 100 repetitions for every
+\((J,N)\) pair and reports:
+
+- total prepared states \(MN\);
+- one-byte routing-instruction size;
+- measured holder transcript bytes;
+- preparation median and p95 time; and
+- selected-recipient verification median, p95, and throughput.
+
+These are local software measurements. They exclude physical quantum
+distribution, persistence, signing, and wide-area communication.
 
 ## E6: controlled local-versus-online API comparison
 
-FastAPI is exercised through an in-process ASGI transport. Stage-I preparation fixes the transcript and attack mode. The wallet-facing presentation operation selects recipient `b` and derives `c = b xor z`; the distinct QPS route operation receives only `(qid, c)`, stores no recipient or holder selection secret, and accepts one instruction. The timed local endpoint begins after that blind route has been fixed and has no injected remote delay. The comparator executes the same verification after a controlled 0, 10, 25, 50, or 100 ms round trip. This isolates the post-routing local-verification component; it does not measure routing fanout, process isolation, or the QT1 privacy parameter and is not a benchmark of a named production network.
+FastAPI is exercised through an in-process ASGI transport. Stage I fixes the
+transcript. Stage II sends the one-byte blind routing vector to the QPS, which
+accepts one instruction. The timed local endpoint begins after routing and has
+no injected remote delay. The comparator executes the same decision after a
+controlled 0, 10, 25, 50, or 100 ms round trip. This isolates post-routing local
+verification rather than end-to-end settlement latency.
 
-## E7: reserve and double-redemption contract tests
+## E7: Solidity lifecycle and security tests
 
-Fourteen Hardhat tests cover reserve conservation, activation, replay, two competing recipient-signed certificates, detection/check/error thresholds, token-specific recipient eligibility, signature binding, cutoff release, insufficient reserve, and revocation-safe claiming. Revocation tests reject a notice shorter than the configured interval, confirm that a certificate presented during the valid notice interval remains settleable after the effective cutoff, reject a later presentation, and release reserve only after the submission window. Gas is recorded separately from monetary fees.
+Seventeen Hardhat tests cover reserve conservation, activation, replay,
+five-recipient label mapping, one-of-five settlement, label/address
+substitution, per-block evidence thresholds, token-specific eligibility,
+recipient signature binding, signed presentation time, expiry, future-effective
+revocation, delayed release, and the 256-recipient policy limit.
 
-## E8: connected API-to-contract run
+The gas benchmark executes \(J=\{2,3,5,7\}\) at \(N=2048\). Contract execution
+uses a local Hardhat chain; gas is reported separately from monetary fees.
 
-The end-to-end script fixes an immutable Stage-I transcript through FastAPI, creates one wallet-side recipient presentation, submits only the blind routing bit to the QPS route endpoint, records `rho = H(qid, c_prep, c)`, verifies the routed token under the preparation-bound policy, has the named recipient sign an EIP-712 certificate containing the presentation time, evidence hash, and measured counts, redeems it on Hardhat, and checks the final state and reserve invariant.
+## E8: connected FastAPI-to-Hardhat run
+
+The independent end-to-end script prepares \(J=5\), \(M=3\), and \(N=2048\);
+selects label 3 only after preparation; submits the blind routing vector; applies
+per-block local verification; signs the label/address-bound EIP-712 certificate;
+redeems once on Hardhat; checks that labels 0, 1, 2, and 4 fail; and verifies the
+reserve invariant.
+
+The dashboard executes the same component chain in two visible stages against a
+persistent localhost Hardhat node.
 
 ## E9: optional IBM hardware spot-check
 
-Six circuits with 1,024 shots each compare deterministic matched-basis measurements and Breidbart distributions. The job is intentionally small to respect the Open-plan QPU allowance. Its purpose is limited hardware validation.
-
-The completed job ran on `ibm_marrakesh`. The four matched-basis circuits
-produced 4,080 correct outcomes in 4,096 shots (99.609%), and the two
-Breidbart circuits produced 1,724 expected outcomes in 2,048 shots (84.180%).
-The saved job metrics report four QPU charge seconds and completed status.
+Six circuits with 1,024 shots each compare deterministic matched-basis
+measurements and Breidbart distributions. The saved completed job ran on
+`ibm_marrakesh`: the four matched-basis circuits produced 4,080 correct outcomes
+in 4,096 shots (99.609%), and the two Breidbart circuits produced 1,724 expected
+outcomes in 2,048 shots (84.180%). Saved job metrics report four QPU charge
+seconds. This primitive check is separate from the local multi-recipient grid.

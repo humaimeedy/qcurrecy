@@ -1,4 +1,4 @@
-experiment_id: qcurrency_c7_qt1_v2
+experiment_id: qcurrency_multi_recipient_qt1_v3
 seed: 4355592
 calibration:
   shots: 20000
@@ -13,6 +13,9 @@ calibration:
       depolarizing_error: 0.03
       readout_error: 0.03
 protocol:
+  default_recipient_count: 2
+  maximum_recipient_count: 256
+  recipient_counts: [2, 3, 5, 7]
   gamma_detection: 0.75
   gamma_error: 0.08
   maximum_check_shortfall_probability: 0.001
@@ -31,6 +34,7 @@ simulation:
 benchmark:
   token_sizes: [128, 512, 2048, 8192]
   direct_repetitions: 1000
+  recipient_scaling_repetitions: 100
   api_repetitions: 100
   injected_round_trip_ms: [0, 10, 25, 50, 100]
 ibm:

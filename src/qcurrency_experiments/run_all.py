@@ -11,10 +11,18 @@ import sys
 import yaml
 
 from .aer_calibration import calibrate_profile, save_profiles
-from .benchmark import benchmark_direct, run_api_benchmark
+from .benchmark import (
+    benchmark_direct,
+    benchmark_multi_recipient_resources,
+    run_api_benchmark,
+)
 from .plots import generate_all
 from .qt1 import derive_minimum_check_count
-from .simulation import simulate_condition, write_csv
+from .simulation import (
+    simulate_condition,
+    simulate_multi_recipient_condition,
+    write_csv,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,6 +86,45 @@ def run_simulations(config: dict, profiles: dict) -> None:
                 )
                 condition += 1
     write_csv(size_records, OUTPUT_ROOT / "processed" / "size_attack_sweep.csv")
+
+    recipient_records: list[dict] = []
+    recipient_pair_records: list[dict] = []
+    for recipient_count in protocol["recipient_counts"]:
+        for token_size in token_sizes:
+            minimum_check_count = derive_minimum_check_count(
+                token_size,
+                protocol["gamma_detection"],
+                maximum_shortfall_probability,
+            )
+            trials = (
+                simulation["trials"]["large"]
+                if token_size >= simulation["large_size_cutoff"]
+                else simulation["trials"]["small"]
+            )
+            for mode in ("honest", "breidbart", "random"):
+                summary, pairs = simulate_multi_recipient_condition(
+                    token_size=token_size,
+                    recipient_count=recipient_count,
+                    trials=trials,
+                    detection_probability=protocol["detection_probability"],
+                    gamma_detection=protocol["gamma_detection"],
+                    gamma_error=protocol["gamma_error"],
+                    minimum_check_count=minimum_check_count,
+                    mode=mode,
+                    profile=profiles["moderate"],
+                    seed=config["seed"] + 1500 + condition,
+                )
+                recipient_records.append(summary)
+                recipient_pair_records.extend(pairs)
+                condition += 1
+    write_csv(
+        recipient_records,
+        OUTPUT_ROOT / "processed" / "recipient_scaling_sweep.csv",
+    )
+    write_csv(
+        recipient_pair_records,
+        OUTPUT_ROOT / "processed" / "recipient_pair_sweep.csv",
+    )
 
     noise_loss_records: list[dict] = []
     for profile_name in ("ideal", "moderate", "stressed"):
@@ -163,6 +210,23 @@ def run_benchmarks(config: dict, profiles: dict) -> None:
         ],
     )
     write_csv(direct, OUTPUT_ROOT / "processed" / "direct_throughput.csv")
+    recipient_resources = benchmark_multi_recipient_resources(
+        profile=profiles["moderate"],
+        recipient_counts=protocol["recipient_counts"],
+        token_sizes=benchmark["token_sizes"],
+        repetitions=benchmark["recipient_scaling_repetitions"],
+        seed=config["seed"] + 5500,
+        gamma_detection=protocol["gamma_detection"],
+        gamma_error=protocol["gamma_error"],
+        detection_probability=protocol["detection_probability"],
+        maximum_check_shortfall_probability=protocol[
+            "maximum_check_shortfall_probability"
+        ],
+    )
+    write_csv(
+        recipient_resources,
+        OUTPUT_ROOT / "processed" / "recipient_resource_scaling.csv",
+    )
     api = run_api_benchmark(
         profile=profiles["moderate"],
         repetitions=benchmark["api_repetitions"],

@@ -1,37 +1,64 @@
 {
   "pipeline": [
-    "FastAPI prepare",
-    "holder wallet fixes one QT1 presentation candidate",
-    "QPS accepts one blind QT1 route",
-    "recipient-local verification",
-    "EIP-712 recipient certificate",
-    "Hardhat canonical redemption"
+    "FastAPI prepares M independent QT1 blocks",
+    "holder fixes one immutable Stage-I transcript",
+    "holder selects one recipient after preparation",
+    "QPS accepts one blind one-byte routing vector",
+    "selected recipient performs local per-block verification",
+    "selected recipient signs an EIP-712 certificate",
+    "Hardhat records one canonical redemption",
+    "all alternative recipient redemptions are rejected"
   ],
+  "multiRecipientPolicy": {
+    "recipientCount": 5,
+    "routeWidth": 3,
+    "tokenSizePerBlock": 2048,
+    "totalQuantumStates": 6144,
+    "selectedLabel": 3,
+    "rejectedAlternativeLabels": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "allAlternativesRejected": true
+  },
   "apiMs": {
-    "prepare": 68.46309999999994,
-    "present": 15.081000000000131,
-    "route": 12.382900000000518,
-    "verify": 22.67780000000039
+    "prepare": 116.24079999999958,
+    "present": 18.988400000002002,
+    "route": 12.213999999999942,
+    "verify": 11.998300000002928
   },
   "binding": {
-    "preparationCommitment": "0x92f27165c904482bea397f46d131d5e381d9688e957e0ad0443a6b78ed829433",
-    "routingBit": 0,
-    "routingCommitment": "0x81c83aed04debbdfe18afa07daa561555a88292c37cc270465b37d89af7c87db",
+    "preparationCommitment": "0x9329bf277bdf63bbedd5173f888cceddddd41e8b3ab9ee1c7f61ea86c003d36b",
+    "routingVector": 6,
+    "routingCommitment": "0x7fce920d225d4603eee13f82c602ed80c79c1d60e183171b2bc1d1711aa0494b",
     "preparationMatches": true,
     "blindRouteMatches": true
   },
   "verification": {
     "accepted": true,
-    "detectedCount": 1874,
-    "checkCount": 963,
-    "minimumCheckCount": 707,
-    "errorCount": 18,
-    "errorRate": 0.018691588785046728
+    "detectedCount": 5576,
+    "checkCount": 2797,
+    "errorCount": 51,
+    "minimumBlockDetectedCount": 1846,
+    "minimumBlockCheckCount": 889,
+    "maximumBlockErrorPpm": 24262,
+    "blockErrorCounts": [
+      14,
+      14,
+      23
+    ],
+    "blockErrorRates": [
+      0.014583333333333334,
+      0.015748031496062992,
+      0.024261603375527425
+    ]
   },
   "gas": {
-    "createPreparingToken": "294262",
-    "activateToken": "41134",
-    "redeemWithCertificate": "107219"
+    "createPreparingToken": "546654",
+    "activateToken": "41212",
+    "redeemWithCertificate": "113489"
   },
   "finalState": 4,
   "reserveInvariant": {

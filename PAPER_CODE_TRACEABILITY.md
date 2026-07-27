@@ -6,15 +6,19 @@
 | Honest, random, and Breidbart presentations; immutable Stage-I transcript; blind one-time Stage-II route; preparation/routing/evidence domain separation | `src/qcurrency_experiments/qt1.py`; `tests/test_qt1.py` |
 | Model parameter `n_min` and honest-shortfall derivation | `src/qcurrency_experiments/qt1.py`; `configs/experiment.yaml` |
 | Token-size and conflicting-presentation table | `src/qcurrency_experiments/simulation.py`; `outputs/processed/size_attack_sweep.csv` |
+| Configurable \(2\leq J\leq256\), \(M=\lceil\log_2J\rceil\), one-byte labels/routing, and per-block verification | `src/qcurrency_experiments/qt1.py`; `src/qcurrency_experiments/api.py`; `tests/test_qt1.py`; `tests/test_api.py` |
+| Multi-recipient \(J=\{2,3,5,7\}\) security and pairwise conflict grid | `src/qcurrency_experiments/simulation.py`; `outputs/processed/recipient_scaling_sweep.csv`; `outputs/processed/recipient_pair_sweep.csv` |
 | Noise and loss results | `outputs/processed/noise_loss_sweep.csv` |
 | Threshold trade-off | `outputs/processed/threshold_tradeoff.csv` |
 | Wilson confidence intervals | `src/qcurrency_experiments/statistics.py` |
 | Direct throughput | `src/qcurrency_experiments/benchmark.py`; `outputs/processed/direct_throughput.csv` |
+| Multi-recipient preparation, transcript, and selected-recipient verification scaling | `src/qcurrency_experiments/benchmark.py`; `outputs/processed/recipient_resource_scaling.csv` |
 | Controlled API latency | `src/qcurrency_experiments/api.py`; `outputs/processed/api_latency.csv` |
 | Policy-bound local verification; wallet/QPS logical view separation; QPS input restricted to `(qid, c)`; token-specific recipients; one-time routing; privacy-leak, endpoint, regeneration, and tamper rejection | `src/qcurrency_experiments/api.py`; `tests/test_api.py` |
-| Reserve invariant, recipient-signed certificate, presentation/submission cutoffs, minimum revocation notice, and canonical redemption | `hardhat/contracts/QCurrencySettlement.sol` |
-| Replay, competing-certificate, model-threshold, recipient-binding, future-effective revocation, and notice-interval tests | `hardhat/test/QCurrencySettlement.ts` |
+| Ordered one-byte recipient labels, label/address-bound certificate, per-block evidence counts, reserve invariant, timing, notice, and canonical redemption | `hardhat/contracts/QCurrencySettlement.sol` |
+| Five-recipient mapping and one-of-five settlement, replay, label substitution, model thresholds, timing, revocation, reserve, and 256-recipient-limit tests | `hardhat/test/QCurrencySettlement.ts` |
 | Gas counts | `hardhat/scripts/benchmark.ts`; `outputs/processed/hardhat_benchmark.json` |
-| Connected FastAPI-to-Hardhat run | `hardhat/scripts/e2e-api.ts`; `outputs/processed/e2e_api_hardhat.json` |
-| Protocol and performance figures | `src/qcurrency_experiments/plots.py`; `outputs/figures` |
+| Connected five-recipient FastAPI-to-Hardhat run and four competing-label rejections | `hardhat/scripts/e2e-api.ts`; `outputs/processed/e2e_api_hardhat.json` |
+| Live two-stage localhost interface with deferred recipient selection and Hardhat settlement | `dashboard/app/page.tsx`; `dashboard/app/api/settlement/route.ts` |
+| Protocol, performance, multi-recipient security, and scaling figures | `src/qcurrency_experiments/plots.py`; `outputs/figures` |
 | IBM rehearsal and completed hardware spot-check | `src/qcurrency_experiments/ibm_rehearsal.py`; `src/qcurrency_experiments/ibm_hardware.py`; `outputs/processed/ibm_hardware.json` |

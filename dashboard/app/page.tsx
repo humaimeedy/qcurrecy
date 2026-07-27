@@ -6,11 +6,20 @@ type ApiStatus = "checking" | "online" | "offline";
 
 type VerificationResult = {
   recipient: number;
+  recipient_count: number;
+  route_width: number;
+  token_size: number;
+  total_quantum_states: number;
   detected_count: number;
   check_count: number;
   minimum_check_count: number;
   error_count: number;
   error_rate: number;
+  minimum_block_detected_count: number;
+  minimum_block_check_count: number;
+  maximum_block_error_rate: number;
+  maximum_block_error_ppm: number;
+  block_error_rates: number[];
   detection_pass: boolean;
   check_set_pass: boolean;
   accepted: boolean;
@@ -18,14 +27,65 @@ type VerificationResult = {
   evidence_hash: string;
 };
 
+type PreparedRun = {
+  token_id: string;
+  preparation_commitment: string;
+  token_size: number;
+  recipient_count: number;
+  route_width: number;
+  total_quantum_states: number;
+  gamma_detection: number;
+  gamma_error: number;
+  minimum_check_count: number;
+  eligible_recipients: number[];
+};
+
+type SettlementResult = {
+  execution_environment: string;
+  chain_id: string;
+  contract_address: string;
+  selected_recipient: number;
+  selected_recipient_address: string;
+  recipient_count: number;
+  rejected_alternative_labels: number[];
+  all_alternatives_rejected: boolean;
+  final_state: number;
+  final_state_name: string;
+  total_reserve: string;
+  accounted_reserve: string;
+  reserve_invariant_holds: boolean;
+  selected_recipient_balance: string;
+  token_value: string;
+  transaction_hashes: Record<string, string>;
+  gas: Record<string, string>;
+};
+
+type PreparedSettlement = {
+  session_id: string;
+  execution_environment: string;
+  chain_id: string;
+  contract_address: string;
+  state: number;
+  state_name: string;
+  recipient_count: number;
+  route_width: number;
+  token_size_per_block: number;
+  total_quantum_states: number;
+  reserve_locked: string;
+  total_reserve: string;
+  transaction_hashes: Record<string, string>;
+  gas: Record<string, string>;
+};
+
 type LiveRun = {
   tokenId: string;
   preparationCommitment: string;
-  routingBit: number;
+  routingVector: number;
   routingCommitment: string;
   presentationId: string;
   evidenceHash: string;
   verification: VerificationResult;
+  settlement: SettlementResult | null;
 };
 
 type EventRow = {
@@ -43,14 +103,22 @@ const DEFAULT_MINIMUM_CHECK_COUNTS: Record<number, number> = {
 };
 
 const verifiedRun = {
-  detectedCount: 1874,
-  checkCount: 963,
+  recipientCount: 5,
+  routeWidth: 3,
+  totalStates: 6144,
+  selectedRecipientLabel: 3,
+  rejectedAlternativeCount: 4,
+  detectedCount: 5576,
+  minimumBlockDetectedCount: 1846,
+  checkCount: 2797,
   minimumCheckCount: 707,
-  errorCount: 18,
-  errorRate: 0.018691588785046728,
-  createGas: 294274,
-  activateGas: 41146,
-  redeemGas: 107243,
+  minimumBlockCheckCount: 889,
+  errorCount: 51,
+  errorRate: 0.018233821952091527,
+  maximumBlockErrorRate: 0.024261603375527425,
+  createGas: 546654,
+  activateGas: 41212,
+  redeemGas: 113489,
   totalReserve: 1000000,
   tokenValue: 100000,
   ibmBackend: "ibm_marrakesh",
@@ -69,12 +137,12 @@ const workflow = [
   {
     number: "02",
     title: "Q-token prepared",
-    detail: "BB84 states and a preparation commitment are generated.",
+    detail: "M independent BB84 blocks and one preparation commitment are generated.",
   },
   {
     number: "03",
     title: "One-time route selected",
-    detail: "The wallet derives blind bit c; the QPS records c once without learning the recipient.",
+    detail: "After preparation, the wallet derives one blind routing byte; the QPS records it once.",
   },
   {
     number: "04",
@@ -112,12 +180,16 @@ export default function Home() {
   const [apiStatus, setApiStatus] = useState<ApiStatus>("checking");
   const [running, setRunning] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
+  const [preparedRun, setPreparedRun] = useState<PreparedRun | null>(null);
+  const [preparedSettlement, setPreparedSettlement] =
+    useState<PreparedSettlement | null>(null);
   const [run, setRun] = useState<LiveRun | null>(null);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("honest");
   const [profile, setProfile] = useState("moderate");
   const [tokenSize, setTokenSize] = useState(2048);
   const [detection, setDetection] = useState(0.9);
+  const [recipientCount, setRecipientCount] = useState(2);
   const [recipient, setRecipient] = useState(0);
   const [gammaDetection, setGammaDetection] = useState(0.75);
   const [gammaError, setGammaError] = useState(0.08);
@@ -160,13 +232,17 @@ export default function Home() {
         detail:
           running && activeStep === index
             ? "Executing now"
-            : index === 0
-              ? "Verified reserve snapshot loaded"
-              : "Waiting for a live run",
+            : preparedRun && index === 0
+              ? `${Number(preparedSettlement?.reserve_locked ?? 0).toLocaleString()} units encumbered on local Hardhat`
+              : preparedRun && index === 1
+                ? `${preparedRun.recipient_count} recipients; M=${preparedRun.route_width}; ${preparedRun.total_quantum_states.toLocaleString()} total states`
+                : preparedRun && index === 2
+                  ? "Choose one recipient now; preparation is already fixed"
+                  : "Waiting for a live run",
         state:
           running && activeStep === index
             ? "active"
-            : index === 0
+            : preparedRun && index <= 1
               ? "complete"
               : "waiting",
       }));
@@ -175,12 +251,14 @@ export default function Home() {
     return [
       {
         label: "Reserve locked",
-        detail: "1,000,000 units conserved in the verified contract run",
+        detail: run.settlement
+          ? `${Number(run.settlement.token_value).toLocaleString()} units settled; reserve invariant holds`
+          : "Reserve remains encumbered because local evidence was rejected",
         state: "complete",
       },
       {
         label: "Q-token prepared",
-        detail: shortHash(run.preparationCommitment),
+        detail: `${run.verification.recipient_count} recipients; M=${run.verification.route_width}; ${run.verification.total_quantum_states.toLocaleString()} states`,
         state: "complete",
       },
       {
@@ -202,23 +280,25 @@ export default function Home() {
       },
       {
         label: "Certificate signed",
-        detail: accepted
-          ? "Demonstrated in the saved API-to-Hardhat run"
+        detail: run.settlement
+          ? `Recipient label ${run.verification.recipient} signed the live EIP-712 certificate`
           : "Not issued for rejected evidence",
-        state: accepted ? "complete" : "waiting",
+        state: run.settlement ? "complete" : "waiting",
       },
       {
         label: "Ledger redeemed",
-        detail: accepted
-          ? "Verified Hardhat evidence: state REDEEMED"
+        detail: run.settlement
+          ? `${run.settlement.final_state_name}; ${run.settlement.rejected_alternative_labels.length} alternative recipient claim(s) rejected`
           : "No state transition",
-        state: accepted ? "complete" : "waiting",
+        state: run.settlement ? "complete" : "waiting",
       },
     ];
-  }, [run, running, activeStep]);
+  }, [run, running, activeStep, preparedRun, preparedSettlement]);
 
-  async function runProtocol() {
+  async function prepareToken() {
     setRunning(true);
+    setPreparedRun(null);
+    setPreparedSettlement(null);
     setRun(null);
     setError("");
     setActiveStep(0);
@@ -241,7 +321,10 @@ export default function Home() {
           gamma_detection: gammaDetection,
           gamma_error: gammaError,
           minimum_check_count: minimumCheckCount,
-          eligible_recipients: [recipient],
+          eligible_recipients: Array.from(
+            { length: recipientCount },
+            (_, label) => label,
+          ),
           profile,
           mode,
           seed: 4355592,
@@ -250,14 +333,51 @@ export default function Home() {
       if (!prepareResponse.ok) {
         throw new Error(`Preparation failed (${prepareResponse.status}).`);
       }
-      const prepared = await prepareResponse.json();
+      const prepared: PreparedRun = await prepareResponse.json();
 
+      setActiveStep(0);
+      const settlementResponse = await fetch("/api/settlement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "prepare",
+          prepared,
+        }),
+      });
+      if (!settlementResponse.ok) {
+        const body = await settlementResponse.json().catch(() => ({}));
+        throw new Error(
+          body.error ?? `Hardhat token creation failed (${settlementResponse.status}).`,
+        );
+      }
+      const settlement: PreparedSettlement = await settlementResponse.json();
+      setPreparedRun(prepared);
+      setPreparedSettlement(settlement);
+      setRecipient(0);
+      setActiveStep(2);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "The Q-token could not be prepared.",
+      );
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  async function completeProtocol() {
+    if (!preparedRun || !preparedSettlement) return;
+    setRunning(true);
+    setRun(null);
+    setError("");
+    try {
       setActiveStep(2);
       const presentResponse = await fetch(`${API_BASE}/present`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          token_id: prepared.token_id,
+          token_id: preparedRun.token_id,
           intended_recipient: recipient,
         }),
       });
@@ -270,8 +390,8 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          token_id: prepared.token_id,
-          routing_bit: presented.routing_bit,
+          token_id: preparedRun.token_id,
+          routing_vector: presented.routing_vector,
         }),
       });
       if (!routeResponse.ok) {
@@ -293,15 +413,37 @@ export default function Home() {
       }
       const verification: VerificationResult = await verifyResponse.json();
 
+      let settlement: SettlementResult | null = null;
+      if (verification.accepted) {
+        setActiveStep(5);
+        const settlementResponse = await fetch("/api/settlement", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "redeem",
+            session_id: preparedSettlement.session_id,
+            selected_recipient: recipient,
+            verification,
+          }),
+        });
+        if (!settlementResponse.ok) {
+          const body = await settlementResponse.json().catch(() => ({}));
+          throw new Error(
+            body.error ?? `Canonical settlement failed (${settlementResponse.status}).`,
+          );
+        }
+        settlement = await settlementResponse.json();
+      }
       setActiveStep(verification.accepted ? 6 : 4);
       setRun({
-        tokenId: prepared.token_id,
-        preparationCommitment: prepared.preparation_commitment,
-        routingBit: presented.routing_bit,
+        tokenId: preparedRun.token_id,
+        preparationCommitment: preparedRun.preparation_commitment,
+        routingVector: presented.routing_vector,
         routingCommitment: routed.routing_commitment,
         presentationId: presented.presentation_id,
-        evidenceHash: presented.evidence_hash,
+        evidenceHash: verification.evidence_hash,
         verification,
+        settlement,
       });
     } catch (caught) {
       setError(
@@ -312,6 +454,15 @@ export default function Home() {
     } finally {
       setRunning(false);
     }
+  }
+
+  function resetProtocol() {
+    setPreparedRun(null);
+    setPreparedSettlement(null);
+    setRun(null);
+    setError("");
+    setActiveStep(0);
+    setRecipient(0);
   }
 
   return (
@@ -429,9 +580,10 @@ export default function Home() {
           <p className="eyebrow">Interactive experiment</p>
           <h2>Run one real QT1 simulation</h2>
           <p>
-            The browser sends these parameters to the local FastAPI service. The
-            returned token identifiers, measurement evidence, and verification
-            values are produced by the experiment code—not by the interface.
+            The browser connects the local FastAPI quantum workflow to a live
+            Solidity deployment on the local Hardhat node. Token identifiers,
+            evidence, signatures, transactions, and rejection results come from
+            the executable prototype rather than from interface fixtures.
           </p>
         </div>
 
@@ -440,7 +592,11 @@ export default function Home() {
             className="control-panel"
             onSubmit={(event) => {
               event.preventDefault();
-              void runProtocol();
+              if (preparedRun) {
+                void completeProtocol();
+              } else {
+                void prepareToken();
+              }
             }}
           >
             <div className="panel-heading">
@@ -453,8 +609,32 @@ export default function Home() {
 
             <div className="field-grid">
               <label>
+                How many possible recipients?
+                <input
+                  type="number"
+                  min="2"
+                  max="256"
+                  step="1"
+                  value={recipientCount}
+                  disabled={Boolean(preparedRun) || running}
+                  onChange={(e) => {
+                    const count = Math.max(
+                      2,
+                      Math.min(256, Number(e.target.value)),
+                    );
+                    setRecipientCount(count);
+                    setRecipient(0);
+                  }}
+                />
+              </label>
+
+              <label>
                 Presentation strategy
-                <select value={mode} onChange={(e) => setMode(e.target.value)}>
+                <select
+                  value={mode}
+                  disabled={Boolean(preparedRun) || running}
+                  onChange={(e) => setMode(e.target.value)}
+                >
                   <option value="honest">Honest holder</option>
                   <option value="breidbart">Breidbart attack</option>
                   <option value="random">Random evidence</option>
@@ -465,6 +645,7 @@ export default function Home() {
                 Aer profile
                 <select
                   value={profile}
+                  disabled={Boolean(preparedRun) || running}
                   onChange={(e) => setProfile(e.target.value)}
                 >
                   <option value="ideal">Ideal</option>
@@ -477,6 +658,7 @@ export default function Home() {
                 Token size
                 <select
                   value={tokenSize}
+                  disabled={Boolean(preparedRun) || running}
                   onChange={(e) => {
                     const size = Number(e.target.value);
                     setTokenSize(size);
@@ -491,16 +673,30 @@ export default function Home() {
               </label>
 
               <label>
-                Intended recipient
+                Recipient selected after preparation
                 <select
                   value={recipient}
+                  disabled={!preparedRun || running || Boolean(run)}
                   onChange={(e) => setRecipient(Number(e.target.value))}
                 >
-                  <option value={0}>Recipient A</option>
-                  <option value={1}>Recipient B</option>
+                  {Array.from(
+                    { length: preparedRun?.recipient_count ?? recipientCount },
+                    (_, label) => (
+                      <option value={label} key={label}>
+                        Recipient {label} (label 0x
+                        {label.toString(16).padStart(2, "0")})
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
             </div>
+
+            <p>
+              {preparedRun
+                ? `Preparation is fixed for J=${preparedRun.recipient_count}, M=${preparedRun.route_width}, and ${preparedRun.total_quantum_states.toLocaleString()} total quantum states. Select exactly one recipient now.`
+                : `The default is J=2. The protocol uses M=ceil(log2 J) independent blocks, so this choice determines the total M × N states before preparation.`}
+            </p>
 
             <label className="range-field">
               <span>
@@ -513,6 +709,7 @@ export default function Home() {
                 max="1"
                 step="0.05"
                 value={detection}
+                disabled={Boolean(preparedRun) || running}
                 onChange={(e) => setDetection(Number(e.target.value))}
               />
             </label>
@@ -526,6 +723,7 @@ export default function Home() {
                   max="1"
                   step="0.01"
                   value={gammaDetection}
+                  disabled={Boolean(preparedRun) || running}
                   onChange={(e) => setGammaDetection(Number(e.target.value))}
                 />
               </label>
@@ -537,6 +735,7 @@ export default function Home() {
                   max="1"
                   step="0.01"
                   value={gammaError}
+                  disabled={Boolean(preparedRun) || running}
                   onChange={(e) => setGammaError(Number(e.target.value))}
                 />
               </label>
@@ -548,15 +747,37 @@ export default function Home() {
                   max={tokenSize}
                   step="1"
                   value={minimumCheckCount}
+                  disabled={Boolean(preparedRun) || running}
                   onChange={(e) => setMinimumCheckCount(Number(e.target.value))}
                 />
               </label>
             </div>
 
-            <button className="run-button" type="submit" disabled={running}>
-              <span>{running ? "Running protocol…" : "Run live protocol"}</span>
+            <button
+              className="run-button"
+              type="submit"
+              disabled={running || Boolean(run)}
+            >
+              <span>
+                {running
+                  ? "Executing live protocol…"
+                  : preparedRun
+                    ? "Route, verify, and settle"
+                    : "Prepare and lock Q-token"}
+              </span>
               <b aria-hidden="true">{running ? "•••" : "→"}</b>
             </button>
+
+            {(preparedRun || run) && (
+              <button
+                className="connection-button"
+                type="button"
+                disabled={running}
+                onClick={resetProtocol}
+              >
+                Start a new token
+              </button>
+            )}
 
             <button
               className="connection-button"
@@ -571,7 +792,7 @@ export default function Home() {
                 <strong>Live run unavailable</strong>
                 <span>{error}</span>
                 <code>
-                  python -m uvicorn qcurrency_experiments.server:app --port 8765
+                  Start FastAPI on port 8765 and Hardhat on port 8545.
                 </code>
               </div>
             )}
@@ -584,8 +805,10 @@ export default function Home() {
                 <h3>Execution trace</h3>
                 <p>
                   {run
-                    ? "Live result from the local API"
-                    : "Awaiting a live protocol run"}
+                    ? "Live FastAPI and Hardhat result"
+                    : preparedRun
+                      ? "Q-token READY; select a recipient"
+                      : "Awaiting a live protocol run"}
                 </p>
               </div>
             </div>
@@ -641,7 +864,24 @@ export default function Home() {
                   </div>
                   <div>
                     <dt>QBER</dt>
-                    <dd>{percent(run.verification.error_rate)}</dd>
+                    <dd>
+                      {percent(run.verification.maximum_block_error_rate)} worst
+                      block
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Recipient policy</dt>
+                    <dd>
+                      J={run.verification.recipient_count}; M=
+                      {run.verification.route_width}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Quantum states</dt>
+                    <dd>
+                      {run.verification.total_quantum_states.toLocaleString()} (
+                      {run.verification.token_size.toLocaleString()} per block)
+                    </dd>
                   </div>
                 </dl>
                 <div className="hash-list">
@@ -652,6 +892,27 @@ export default function Home() {
                     Evidence <code>{shortHash(run.evidenceHash)}</code>
                   </span>
                 </div>
+                {run.settlement && (
+                  <div className="hash-list">
+                    <span>
+                      Contract{" "}
+                      <code>{shortHash(run.settlement.contract_address)}</code>
+                    </span>
+                    <span>
+                      Redemption{" "}
+                      <code>
+                        {shortHash(run.settlement.transaction_hashes.redeem)}
+                      </code>
+                    </span>
+                    <span>
+                      Alternatives rejected{" "}
+                      <code>
+                        {run.settlement.rejected_alternative_labels.length}/
+                        {run.settlement.recipient_count - 1}
+                      </code>
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -676,29 +937,66 @@ export default function Home() {
         </div>
         <div className="reserve-ledger">
           <div className="ledger-header">
-            <span>Verified end-to-end snapshot</span>
-            <b>Invariant holds</b>
+            <span>
+              {run?.settlement
+                ? "Live canonical settlement"
+                : preparedSettlement
+                  ? "Live reserve encumbrance"
+                  : "Awaiting local Hardhat execution"}
+            </span>
+            <b>
+              {run?.settlement
+                ? "Invariant holds"
+                : preparedSettlement
+                  ? "Token READY"
+                  : "No fixture data"}
+            </b>
           </div>
           <div className="reserve-total">
             <span>Total reserve</span>
-            <strong>{verifiedRun.totalReserve.toLocaleString()}</strong>
-            <small>accounted reserve = total reserve</small>
+            <strong>
+              {Number(
+                run?.settlement?.total_reserve ??
+                  preparedSettlement?.total_reserve ??
+                  0,
+              ).toLocaleString()}
+            </strong>
+            <small>
+              {run?.settlement
+                ? `accounted reserve = ${Number(run.settlement.accounted_reserve).toLocaleString()}`
+                : "generated when the local token is prepared"}
+            </small>
           </div>
           <div className="balance-flow">
             <div>
-              <span>Issuer available</span>
-              <strong>900,000</strong>
+              <span>{run?.settlement ? "Issuer available" : "Encumbered"}</span>
+              <strong>
+                {run?.settlement
+                  ? (
+                      Number(run.settlement.total_reserve) -
+                      Number(run.settlement.token_value)
+                    ).toLocaleString()
+                  : Number(
+                      preparedSettlement?.reserve_locked ?? 0,
+                    ).toLocaleString()}
+              </strong>
             </div>
             <i aria-hidden="true">→</i>
             <div className="recipient-balance">
               <span>Recipient available</span>
-              <strong>100,000</strong>
+              <strong>
+                {Number(
+                  run?.settlement?.selected_recipient_balance ?? 0,
+                ).toLocaleString()}
+              </strong>
             </div>
           </div>
           <p>
-            The verified 100,000-unit token moved from the issuer&apos;s reserve
-            allocation to the eligible recipient. Total accounted value remained
-            1,000,000 units.
+            {run?.settlement
+              ? `The selected label ${run.settlement.selected_recipient} received the ${Number(run.settlement.token_value).toLocaleString()}-unit token. All ${run.settlement.rejected_alternative_labels.length} alternative label claims were rejected after the canonical redemption.`
+              : preparedSettlement
+                ? `The local contract is ${preparedSettlement.state_name}. Its ordered policy contains ${preparedSettlement.recipient_count} possible recipients; selection remains open until Stage II.`
+                : "Prepare a token to deploy the contract, deposit reserve, bind the ordered recipient policy, and activate the Q-token."}
           </p>
         </div>
       </section>
@@ -720,21 +1018,21 @@ export default function Home() {
           <article>
             <span>Honest acceptance</span>
             <strong>4,000 / 4,000</strong>
-            <p>N = 2,048, moderate noise, 8% threshold</p>
+            <p>Every tested J at N = 2,048, moderate noise</p>
           </article>
           <article>
-            <span>Dual attack acceptance</span>
+            <span>Conflicting acceptance</span>
             <strong>0 / 4,000</strong>
-            <p>Breidbart strategy at N = 2,048</p>
+            <p>Every tested J at N = 2,048, Breidbart strategy</p>
           </article>
           <article>
             <span>Local verification</span>
-            <strong>0.109 ms</strong>
-            <p>Median direct decision time at N = 2,048</p>
+            <strong>0.221 ms</strong>
+            <p>Median direct J = 2 decision at N = 2,048</p>
           </article>
           <article>
             <span>API verification</span>
-            <strong>4.04 ms</strong>
+            <strong>4.105 ms</strong>
             <p>Median local endpoint latency, 500 calls</p>
           </article>
           <article>
@@ -773,6 +1071,34 @@ export default function Home() {
               comparison, and contract gas counts.
             </figcaption>
           </figure>
+          <figure>
+            <div className="figure-label">
+              <span>Recipient-set security</span>
+              <b>J = 2, 3, 5, 7</b>
+            </div>
+            <img
+              src="/multi_recipient_security.png"
+              alt="Honest and adversarial acceptance results across two, three, five, and seven possible recipients"
+            />
+            <figcaption>
+              Honest acceptance and conflicting-presentation observations across
+              the tested recipient counts and per-block state counts.
+            </figcaption>
+          </figure>
+          <figure>
+            <div className="figure-label">
+              <span>Recipient-set resources</span>
+              <b>M = ceiling(log2 J)</b>
+            </div>
+            <img
+              src="/multi_recipient_scaling.png"
+              alt="Prepared state count, transcript storage, and timing across recipient counts and per-block state counts"
+            />
+            <figcaption>
+              Prepared states, transcript bytes, preparation time, and local
+              verification time for the composed protocol.
+            </figcaption>
+          </figure>
         </div>
 
         <div className="evidence-table-wrap">
@@ -791,16 +1117,25 @@ export default function Home() {
                 <td>Quantum simulation</td>
                 <td>Qiskit Aer + QT1 implementation</td>
                 <td>
-                  {verifiedRun.detectedCount} detected; {verifiedRun.errorCount}{" "}
-                  errors; {verifiedRun.checkCount}/{verifiedRun.minimumCheckCount}{" "}
-                  checked/minimum; {percent(verifiedRun.errorRate)} QBER
+                  J = {verifiedRun.recipientCount}, M = {verifiedRun.routeWidth},{" "}
+                  {verifiedRun.totalStates.toLocaleString()} states;{" "}
+                  {verifiedRun.detectedCount.toLocaleString()} detected;{" "}
+                  {verifiedRun.errorCount} errors; aggregate{" "}
+                  {percent(verifiedRun.errorRate)} QBER; worst block{" "}
+                  {percent(verifiedRun.maximumBlockErrorRate)} QBER
                 </td>
                 <td>Local stochastic simulation</td>
               </tr>
               <tr>
                 <td>Service</td>
-                <td>FastAPI prepare / present / verify</td>
-                <td>Accepted recipient-local evidence</td>
+                <td>FastAPI prepare / present / route / verify</td>
+                <td>
+                  Deferred choice of label {verifiedRun.selectedRecipientLabel};
+                  all-block local decision; minimum block counts{" "}
+                  {verifiedRun.minimumBlockDetectedCount.toLocaleString()} detected
+                  and {verifiedRun.minimumBlockCheckCount.toLocaleString()} checked
+                  against {verifiedRun.minimumCheckCount}
+                </td>
                 <td>Live through this dashboard</td>
               </tr>
               <tr>
@@ -808,9 +1143,10 @@ export default function Home() {
                 <td>QCurrencySettlement.sol</td>
                 <td>
                   REDEEMED; reserve invariant holds; {verifiedRun.redeemGas.toLocaleString()}{" "}
-                  gas
+                  gas in the saved five-recipient end-to-end run; all{" "}
+                  {verifiedRun.rejectedAlternativeCount} alternative labels rejected
                 </td>
-                <td>Hardhat local chain</td>
+                <td>Live local Hardhat chain</td>
               </tr>
               <tr>
                 <td>Quantum hardware</td>
@@ -835,16 +1171,18 @@ export default function Home() {
           <span className="boundary-number">01</span>
           <h3>Live in the dashboard</h3>
           <p>
-            QT1 token preparation, honest or adversarial presentation, and local
-            verification through the running FastAPI service.
+            Multi-recipient QT1 preparation, deferred selection, blind routing,
+            local verification, certificate signing, canonical redemption, and
+            competing-label rejection through FastAPI and Hardhat.
           </p>
         </div>
         <div>
           <span className="boundary-number">02</span>
-          <h3>Loaded as verified evidence</h3>
+          <h3>Reproducible saved evidence</h3>
           <p>
-            Contract gas, reserve conservation, replay protection, and the saved
-            API-to-Hardhat redemption result.
+            Parameter sweeps, performance distributions, contract gas,
+            security tests, and the limited IBM primitive run are loaded from
+            generated repository artifacts.
           </p>
         </div>
         <div>
@@ -852,8 +1190,8 @@ export default function Home() {
           <h3>Still future evidence</h3>
           <p>
             Physical network deployment, separated-recipient operation,
-            production scale, and a complete hardware S-token remain future
-            evidence.
+            Besu deployment, production scale, and a complete hardware S-token
+            remain future evidence.
           </p>
         </div>
       </section>

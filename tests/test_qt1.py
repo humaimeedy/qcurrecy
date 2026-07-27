@@ -1,28 +1,44 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from qcurrency_experiments.aer_calibration import calibrate_profile
-from dataclasses import replace
-
 from qcurrency_experiments.qt1 import (
     derive_minimum_check_count,
     make_presentation,
     prepare_presentation,
+    route_width_for_recipient_count,
     verify,
 )
 
 
-def test_ideal_honest_presentation_passes_intended_recipient() -> None:
+def test_ideal_honest_five_recipient_presentation_passes_only_intended_label() -> None:
     profile = calibrate_profile("ideal-test", 4096, 0.0, 0.0, 17)
     presentation = make_presentation(
-        4096, 1.0, profile, np.random.default_rng(23), "honest", 0
+        4096,
+        1.0,
+        profile,
+        np.random.default_rng(23),
+        "honest",
+        3,
+        5,
     )
-    intended = verify(presentation, 0, 0.9, 0.01, 1500)
-    other = verify(presentation, 1, 0.9, 0.01, 1500)
-    assert intended.accepted
-    assert intended.error_count == 0
-    assert not other.accepted
+    results = [verify(presentation, label, 0.9, 0.01, 1500) for label in range(5)]
+    assert results[3].accepted
+    assert results[3].error_count == 0
+    assert all(not result.accepted for index, result in enumerate(results) if index != 3)
+    assert presentation.route_width == 3
+    assert presentation.total_quantum_states == 3 * 4096
+
+
+def test_route_width_uses_one_byte_labels_and_logarithmic_blocks() -> None:
+    assert route_width_for_recipient_count(2) == 1
+    assert route_width_for_recipient_count(3) == 2
+    assert route_width_for_recipient_count(5) == 3
+    assert route_width_for_recipient_count(7) == 3
+    assert route_width_for_recipient_count(256) == 8
 
 
 def test_breidbart_calibration_matches_theoretical_probability() -> None:
@@ -38,37 +54,67 @@ def test_breidbart_calibration_matches_theoretical_probability() -> None:
     assert abs(measured - expected) < 0.015
 
 
-def test_detection_threshold_aborts() -> None:
+def test_detection_threshold_requires_every_binary_block() -> None:
     profile = calibrate_profile("ideal-test", 2048, 0.0, 0.0, 29)
     presentation = make_presentation(
-        1024, 0.1, profile, np.random.default_rng(31), "honest", 0
+        1024,
+        0.1,
+        profile,
+        np.random.default_rng(31),
+        "honest",
+        0,
+        5,
     )
     result = verify(presentation, 0, 0.8, 0.1, 1)
     assert not result.detection_pass
     assert not result.accepted
 
 
-def test_minimum_check_count_is_enforced_exactly() -> None:
+def test_minimum_check_count_is_enforced_per_block() -> None:
     profile = calibrate_profile("ideal-test", 4096, 0.0, 0.0, 43)
     presentation = make_presentation(
-        1024, 1.0, profile, np.random.default_rng(47), "honest", 0
+        1024,
+        1.0,
+        profile,
+        np.random.default_rng(47),
+        "honest",
+        0,
+        5,
     )
     baseline = verify(presentation, 0, 0.9, 0.01, 1)
-    exact = verify(presentation, 0, 0.9, 0.01, baseline.check_count)
+    exact = verify(
+        presentation,
+        0,
+        0.9,
+        0.01,
+        baseline.minimum_block_check_count,
+    )
     assert exact.check_set_pass
     assert exact.accepted
 
-    too_large = verify(presentation, 0, 0.9, 0.01, baseline.check_count + 1)
+    too_large = verify(
+        presentation,
+        0,
+        0.9,
+        0.01,
+        baseline.minimum_block_check_count + 1,
+    )
     assert not too_large.check_set_pass
     assert not too_large.accepted
 
 
-def test_recipient_evidence_hash_is_distinct_from_preparation_and_recipient_bound() -> None:
+def test_recipient_evidence_hash_is_transcript_and_label_bound() -> None:
     profile = calibrate_profile("ideal-test", 4096, 0.0, 0.0, 53)
     presentation = make_presentation(
-        512, 1.0, profile, np.random.default_rng(59), "honest", 0
+        512,
+        1.0,
+        profile,
+        np.random.default_rng(59),
+        "honest",
+        0,
+        5,
     )
-    assert presentation.evidence_hash(0) != presentation.evidence_hash(1)
+    assert presentation.evidence_hash(0) != presentation.evidence_hash(4)
     assert presentation.evidence_hash(0) != presentation.preparation_commitment()
 
     changed = replace(presentation, outcomes=np.bitwise_xor(presentation.outcomes, 1))
@@ -80,8 +126,11 @@ def test_recipient_evidence_hash_is_distinct_from_preparation_and_recipient_boun
     )
     assert changed_routing_mask.evidence_hash(0) != presentation.evidence_hash(0)
 
-    changed_routing_bit = replace(presentation, routing_bit=1 - presentation.routing_bit)
-    assert changed_routing_bit.evidence_hash(0) != presentation.evidence_hash(0)
+    changed_routing_vector = replace(
+        presentation,
+        routing_vector=presentation.routing_vector ^ 1,
+    )
+    assert changed_routing_vector.evidence_hash(0) != presentation.evidence_hash(0)
 
 
 def test_recipient_choice_occurs_after_one_immutable_preparation() -> None:
@@ -92,21 +141,34 @@ def test_recipient_choice_occurs_after_one_immutable_preparation() -> None:
         profile,
         np.random.default_rng(67),
         "honest",
+        7,
     )
-    to_recipient_zero = prepared.route(0)
-    to_recipient_one = prepared.route(1)
+    routed = [prepared.route(label) for label in range(7)]
 
-    assert (
-        to_recipient_zero.preparation_commitment()
-        == to_recipient_one.preparation_commitment()
-        == prepared.preparation_commitment()
+    assert all(
+        item.preparation_commitment() == prepared.preparation_commitment()
+        for item in routed
     )
-    assert np.array_equal(to_recipient_zero.outcomes, to_recipient_one.outcomes)
-    assert np.array_equal(
-        to_recipient_zero.routing_mask,
-        to_recipient_one.routing_mask,
+    assert all(np.array_equal(item.outcomes, routed[0].outcomes) for item in routed)
+    assert all(np.array_equal(item.routing_mask, routed[0].routing_mask) for item in routed)
+    assert len({item.routing_vector for item in routed}) == 7
+    assert prepared.route_width == 3
+
+
+def test_maximum_256_recipient_label_routes_in_one_byte() -> None:
+    profile = calibrate_profile("ideal-byte-test", 2048, 0.0, 0.0, 69)
+    prepared = prepare_presentation(
+        128,
+        1.0,
+        profile,
+        np.random.default_rng(71),
+        "honest",
+        256,
     )
-    assert to_recipient_zero.routing_bit != to_recipient_one.routing_bit
+    presentation = prepared.route(255)
+    assert presentation.route_width == 8
+    assert 0 <= presentation.routing_vector <= 255
+    assert presentation.total_quantum_states == 8 * 128
 
 
 def test_minimum_check_count_derivation_meets_shortfall_bound() -> None:
