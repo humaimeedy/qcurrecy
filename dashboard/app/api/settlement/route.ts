@@ -19,6 +19,7 @@ const RPC_URL = process.env.QCURRENCY_HARDHAT_RPC ?? "http://127.0.0.1:8545";
 const TOKEN_VALUE = BigInt(100_000);
 const TOTAL_RESERVE = BigInt(1_000_000);
 const MAX_RECIPIENTS = 256;
+const MAX_PARTICIPANTS = MAX_RECIPIENTS + 1;
 
 type PreparedPayload = {
   token_id: string;
@@ -46,6 +47,9 @@ type VerificationPayload = {
 
 type PrepareSettlementRequest = {
   action: "prepare";
+  participant_count: number;
+  holder_index: number;
+  recipient_indices: number[];
   prepared: PreparedPayload;
 };
 
@@ -63,6 +67,10 @@ type SettlementSession = {
   prepared: PreparedPayload;
   policyHash: string;
   chainId: bigint;
+  participantCount: number;
+  holderIndex: number;
+  recipientParticipantIndices: number[];
+  issuer: string;
   holder: string;
   contractAddress: string;
   initialTransactionHashes: Record<string, string | undefined>;
@@ -191,13 +199,66 @@ export async function GET() {
   }
 }
 
-async function prepareSettlement(prepared: PreparedPayload) {
+async function prepareSettlement(
+  prepared: PreparedPayload,
+  participantCountInput: number,
+  holderIndexInput: number,
+  recipientIndicesInput: number[],
+) {
   const { recipientCount, tokenSize } = validatePrepared(prepared);
+  const participantCount = requireInteger(
+    participantCountInput,
+    "participant_count",
+    3,
+    MAX_PARTICIPANTS,
+  );
+  const holderIndex = requireInteger(
+    holderIndexInput,
+    "holder_index",
+    0,
+    participantCount - 1,
+  );
+  if (!Array.isArray(recipientIndicesInput)) {
+    throw new Error("recipient_indices must be an ordered array.");
+  }
+  const recipientParticipantIndices = recipientIndicesInput.map(
+    (participantIndex) =>
+      requireInteger(
+        participantIndex,
+        "recipient participant index",
+        0,
+        participantCount - 1,
+      ),
+  );
+  if (
+    recipientParticipantIndices.length !== recipientCount ||
+    recipientCount < 2 ||
+    recipientCount > MAX_RECIPIENTS
+  ) {
+    throw new Error(
+      "The selected participant recipients must match the prepared recipient count.",
+    );
+  }
+  if (
+    new Set(recipientParticipantIndices).size !==
+      recipientParticipantIndices.length ||
+    recipientParticipantIndices.includes(holderIndex)
+  ) {
+    throw new Error(
+      "Recipient participants must be unique and distinct from the holder.",
+    );
+  }
   const provider = new JsonRpcProvider(RPC_URL);
   const network = await provider.getNetwork();
-  const [admin, issuer, qps, holder] = await Promise.all(
-    [0, 1, 2, 3].map((index) => provider.getSigner(index)),
+  const [admin, issuer, qps] = await Promise.all(
+    [0, 1, 2].map((index) => provider.getSigner(index)),
   );
+  const participantWallets = Array.from({ length: participantCount }, () =>
+    Wallet.createRandom(),
+  );
+  const holder = participantWallets[holderIndex];
+  const issuerAddress = await issuer.getAddress();
+  const holderAddress = holder.address;
   const artifact = await loadArtifact();
   const factory = new ContractFactory(artifact.abi, artifact.bytecode, admin);
   const settlement = (await factory.deploy()) as Contract;
@@ -205,12 +266,12 @@ async function prepareSettlement(prepared: PreparedPayload) {
   await settlement.waitForDeployment();
   const contractAddress = await settlement.getAddress();
 
-  const recipients = Array.from({ length: recipientCount }, () =>
-    Wallet.createRandom(),
+  const recipients = recipientParticipantIndices.map(
+    (participantIndex) => participantWallets[participantIndex],
   );
   const recipientAddresses = recipients.map((recipient) => recipient.address);
   const issuerRoleReceipt = await (
-    await settlement.grantRole(await settlement.ISSUER_ROLE(), await issuer.getAddress())
+    await settlement.grantRole(await settlement.ISSUER_ROLE(), issuerAddress)
   ).wait();
   const qpsRoleReceipt = await (
     await settlement.grantRole(await settlement.QPS_ROLE(), await qps.getAddress())
@@ -229,12 +290,12 @@ async function prepareSettlement(prepared: PreparedPayload) {
     throw new Error("The Hardhat node did not return its latest block.");
   }
   const policyHash = id(
-    `qcurrency-j${recipientCount}-m${prepared.route_width}-n${tokenSize}-v3`,
+    `qcurrency-p${participantCount}-h${holderIndex}-r${recipientParticipantIndices.join("-")}-j${recipientCount}-m${prepared.route_width}-n${tokenSize}-v3`,
   );
   const createReceipt = await (
     await issuerSettlement.createPreparingToken(
       prepared.token_id,
-      await holder.getAddress(),
+      holderAddress,
       TOKEN_VALUE,
       latestBlock.timestamp + 600,
       300,
@@ -263,7 +324,11 @@ async function prepareSettlement(prepared: PreparedPayload) {
     prepared,
     policyHash,
     chainId: network.chainId,
-    holder: await holder.getAddress(),
+    participantCount,
+    holderIndex,
+    recipientParticipantIndices,
+    issuer: issuerAddress,
+    holder: holderAddress,
     contractAddress,
     initialTransactionHashes: {
       deployment: deploymentReceipt?.hash,
@@ -295,8 +360,23 @@ async function prepareSettlement(prepared: PreparedPayload) {
     route_width: prepared.route_width,
     token_size_per_block: tokenSize,
     total_quantum_states: prepared.total_quantum_states,
+    participant_count: participantCount,
     reserve_locked: TOKEN_VALUE.toString(),
     total_reserve: (await settlement.totalReserve()).toString(),
+    issuer_address: issuerAddress,
+    holder_index: holderIndex,
+    holder_address: holderAddress,
+    recipient_bindings: recipientAddresses.map((address, label) => ({
+      label,
+      participant_index: recipientParticipantIndices[label],
+      address,
+    })),
+    issuer_available_reserve: (
+      await settlement.availableReserve(issuerAddress)
+    ).toString(),
+    issuer_encumbered_reserve: (
+      await settlement.encumberedReserve(issuerAddress)
+    ).toString(),
     transaction_hashes: sessions.get(sessionId)!.initialTransactionHashes,
     gas: sessions.get(sessionId)!.initialGas,
   };
@@ -318,6 +398,10 @@ async function redeemSettlement(
     prepared,
     policyHash,
     chainId,
+    participantCount,
+    holderIndex,
+    recipientParticipantIndices,
+    issuer,
     holder,
     contractAddress,
   } = session;
@@ -380,12 +464,21 @@ async function redeemSettlement(
     }
   }
 
-  const [finalToken, totalReserve, accountedReserve, selectedBalance] =
+  const [
+    finalToken,
+    totalReserve,
+    accountedReserve,
+    selectedBalance,
+    issuerAvailableReserve,
+    issuerEncumberedReserve,
+  ] =
     await Promise.all([
       settlement.tokens(prepared.token_id),
       settlement.totalReserve(),
       settlement.accountedReserve(),
       settlement.availableReserve(recipientAddresses[selectedRecipient]),
+      settlement.availableReserve(issuer),
+      settlement.encumberedReserve(issuer),
     ]);
   const allAlternativesRejected =
     rejectedAlternativeLabels.length === prepared.recipient_count - 1;
@@ -398,6 +491,17 @@ async function redeemSettlement(
     execution_environment: "local Hardhat node",
     chain_id: chainId.toString(),
     contract_address: contractAddress,
+    participant_count: participantCount,
+    issuer_address: issuer,
+    holder_index: holderIndex,
+    holder_address: holder,
+    selected_recipient_participant_index:
+      recipientParticipantIndices[selectedRecipient],
+    recipient_bindings: recipientAddresses.map((address, label) => ({
+      label,
+      participant_index: recipientParticipantIndices[label],
+      address,
+    })),
     selected_recipient: selectedRecipient,
     selected_recipient_address: recipientAddresses[selectedRecipient],
     recipient_count: prepared.recipient_count,
@@ -409,6 +513,8 @@ async function redeemSettlement(
     accounted_reserve: accountedReserve.toString(),
     reserve_invariant_holds: totalReserve === accountedReserve,
     selected_recipient_balance: selectedBalance.toString(),
+    issuer_available_reserve: issuerAvailableReserve.toString(),
+    issuer_encumbered_reserve: issuerEncumberedReserve.toString(),
     token_value: TOKEN_VALUE.toString(),
     transaction_hashes: {
       ...session.initialTransactionHashes,
@@ -427,7 +533,14 @@ export async function POST(request: Request) {
       | PrepareSettlementRequest
       | RedeemSettlementRequest;
     if (payload.action === "prepare") {
-      return NextResponse.json(await prepareSettlement(payload.prepared));
+      return NextResponse.json(
+        await prepareSettlement(
+          payload.prepared,
+          payload.participant_count,
+          payload.holder_index,
+          payload.recipient_indices,
+        ),
+      );
     }
     if (payload.action === "redeem") {
       return NextResponse.json(

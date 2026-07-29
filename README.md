@@ -48,6 +48,7 @@ the contract rejects every alternative label.
 | `EXPERIMENTS.md` | Experiment definitions and metric boundaries |
 | `REPRODUCIBILITY.md` | Clean-environment validation instructions |
 | `PAPER_CODE_TRACEABILITY.md` | Manuscript-claim-to-artifact mapping |
+| `DASHBOARD_USER_MANUAL.pdf` | Illustrated guide to the connected dashboard workflow |
 
 ## Scope
 
@@ -115,13 +116,36 @@ npm run dev
 
 Open <http://localhost:3000>. No sign-in is required.
 
-The dashboard first asks how many recipients are possible. “Prepare and lock
-Q-token” fixes the quantum transcript, deploys the contract, deposits reserve,
-records the ordered recipient policy, and activates the token. Only then does
-the recipient selector become available. “Route, verify, and settle” executes
-the blind route, per-block local verification, EIP-712 signature, canonical
-redemption, reserve-invariant check, and rejection checks for the remaining
-\(J-1\) labels.
+For the complete user sequence and annotated interface screenshots, see the
+[Q-Currency Dashboard User Manual](DASHBOARD_USER_MANUAL.pdf).
+
+The dashboard first asks for a user-defined participant pool \(P\), with
+\(3\leq P\leq257\). One participant is selected as the holder, and an ordered
+set of \(2\leq J\leq\min(P-1,256)\) different participants is selected as the
+eligible-recipient policy. “Prepare and lock Q-token” provisions the wallets,
+binds the selected holder, fixes the quantum transcript, deploys the contract,
+deposits reserve, records the ordered recipient policy, and activates the
+token. A dedicated post-preparation panel then lists only those eligible
+participants with their protocol labels. The interface enables “Route, verify,
+and settle” after the holder makes an explicit post-preparation recipient
+choice. The action executes the blind route,
+per-block local verification, EIP-712 signature, canonical redemption,
+reserve-invariant check, and rejection checks for the remaining \(J-1\) labels.
+The live decision panel reports bit mismatches and QBER separately from
+conflicting-acceptance events; a single presentation does not evaluate a
+conflict event.
+
+The live runner treats identity and wallet provisioning and reserve funding as
+advance experimental setup. Each isolated run uses a fresh contract, a
+1,000,000-unit issuer reserve, and one fixed 100,000-unit Q-Token. This reset
+supports reproducibility across parameter choices. In a persistent contract,
+successive token issuances draw from the same issuer balance, and
+`createPreparingToken` proceeds only when the available reserve covers the
+requested denomination.
+
+The evaluation-evidence section is loaded from the saved experiment artifacts
+reported in the accompanying paper. An interactive run demonstrates one
+additional execution and does not replace those stored aggregate results.
 
 ## Validate the implementation
 
@@ -186,7 +210,7 @@ from the repository.
 - The QPS receives `(qid, routing_vector)` and enforces one route while remaining
   blind to the recipient label and holder selection secret.
 - `N` is the number of quantum states in each QT1 block, not a user count.
-- Zero observed conflict events are accompanied by Wilson confidence bounds and
-  do not establish zero protocol attack probability.
+- Zero observed conflicting-acceptance events are accompanied by Wilson
+  confidence bounds and do not establish zero protocol attack probability.
 - The IBM artifact validates shallow primitives rather than a complete
   multi-recipient token.

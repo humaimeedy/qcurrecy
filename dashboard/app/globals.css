@@ -528,6 +528,65 @@ main {
   color: #bed4d1;
 }
 
+.experiment-scope {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 20px 30px;
+  margin: -20px 0 34px;
+  padding: 24px;
+  border: 1px solid rgba(141, 218, 203, 0.3);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.experiment-scope span {
+  color: #8ddacb;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.experiment-scope p {
+  margin: 9px 0 0;
+  color: #c6d9d6;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.experiment-scope > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.experiment-scope dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.experiment-scope dl div {
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.experiment-scope dt {
+  color: #9fbab6;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.experiment-scope dd {
+  margin: 5px 0 0;
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 750;
+}
+
 .runner-grid {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
@@ -612,6 +671,111 @@ main {
   margin-top: 17px;
 }
 
+.participant-recipient-panel {
+  margin-top: 22px;
+  padding: 17px;
+  border: 1px solid rgba(119, 209, 194, 0.5);
+  border-radius: 12px;
+  background: rgba(119, 209, 194, 0.08);
+}
+
+.participant-recipient-panel > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.participant-recipient-panel > div:first-child span {
+  color: #d6eee9;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.participant-recipient-panel > div:first-child strong {
+  color: #8ddacb;
+  font-size: 10px;
+}
+
+.participant-recipient-panel > p {
+  margin: 9px 0 13px;
+  color: #b8ceca;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.participant-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.participant-actions button {
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d4e5e2;
+  cursor: pointer;
+  font-size: 9px;
+}
+
+.participant-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.control-panel .participant-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.participant-checklist input {
+  margin: 0;
+  accent-color: #7addc9;
+}
+
+.recipient-selection-panel {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid rgba(230, 173, 63, 0.72);
+  border-radius: 12px;
+  background: rgba(230, 173, 63, 0.1);
+}
+
+.recipient-selection-panel > span {
+  display: block;
+  margin-bottom: 13px;
+  color: #f1c873;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.recipient-selection-panel select {
+  border-color: rgba(230, 173, 63, 0.78);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.recipient-selection-panel p {
+  margin: 11px 0 0;
+  color: #c9d9d6;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
 .control-panel label {
   display: grid;
   gap: 8px;
@@ -682,7 +846,7 @@ main {
 }
 
 .run-button:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.7;
 }
 
@@ -919,6 +1083,45 @@ main {
   color: var(--teal);
 }
 
+.actor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  padding: 22px 0 0;
+}
+
+.actor-grid div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f7f9f6;
+}
+
+.actor-grid span,
+.actor-grid small {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.actor-grid span {
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.actor-grid code {
+  display: block;
+  overflow: hidden;
+  margin: 7px 0 5px;
+  color: var(--teal-dark);
+  font-size: 10px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reserve-total {
   padding: 28px 0;
 }
@@ -975,6 +1178,25 @@ main {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.7;
+}
+
+.session-boundary {
+  display: grid;
+  gap: 7px;
+  margin-top: 19px;
+  padding: 15px;
+  border-left: 3px solid var(--amber);
+  background: #fbf6e9;
+  color: #5f6967;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.session-boundary strong {
+  color: var(--ink);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .metric-grid {
@@ -1280,8 +1502,15 @@ footer > a {
   }
 
   .field-grid,
-  .threshold-grid {
+  .threshold-grid,
+  .experiment-scope,
+  .actor-grid,
+  .participant-checklist {
     grid-template-columns: 1fr;
+  }
+
+  .experiment-scope > p {
+    grid-column: auto;
   }
 
   .control-panel,

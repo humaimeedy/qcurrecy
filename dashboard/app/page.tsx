@@ -40,12 +40,24 @@ type PreparedRun = {
   eligible_recipients: number[];
 };
 
+type RecipientBinding = {
+  label: number;
+  participant_index: number;
+  address: string;
+};
+
 type SettlementResult = {
   execution_environment: string;
   chain_id: string;
   contract_address: string;
+  participant_count: number;
+  issuer_address: string;
+  holder_index: number;
+  holder_address: string;
   selected_recipient: number;
+  selected_recipient_participant_index: number;
   selected_recipient_address: string;
+  recipient_bindings: RecipientBinding[];
   recipient_count: number;
   rejected_alternative_labels: number[];
   all_alternatives_rejected: boolean;
@@ -55,6 +67,8 @@ type SettlementResult = {
   accounted_reserve: string;
   reserve_invariant_holds: boolean;
   selected_recipient_balance: string;
+  issuer_available_reserve: string;
+  issuer_encumbered_reserve: string;
   token_value: string;
   transaction_hashes: Record<string, string>;
   gas: Record<string, string>;
@@ -71,8 +85,15 @@ type PreparedSettlement = {
   route_width: number;
   token_size_per_block: number;
   total_quantum_states: number;
+  participant_count: number;
   reserve_locked: string;
   total_reserve: string;
+  issuer_address: string;
+  holder_index: number;
+  holder_address: string;
+  recipient_bindings: RecipientBinding[];
+  issuer_available_reserve: string;
+  issuer_encumbered_reserve: string;
   transaction_hashes: Record<string, string>;
   gas: Record<string, string>;
 };
@@ -189,8 +210,12 @@ export default function Home() {
   const [profile, setProfile] = useState("moderate");
   const [tokenSize, setTokenSize] = useState(2048);
   const [detection, setDetection] = useState(0.9);
-  const [recipientCount, setRecipientCount] = useState(2);
-  const [recipient, setRecipient] = useState(0);
+  const [participantCount, setParticipantCount] = useState(5);
+  const [recipient, setRecipient] = useState<number | null>(null);
+  const [holderIndex, setHolderIndex] = useState<number | null>(null);
+  const [recipientParticipantIndices, setRecipientParticipantIndices] =
+    useState<number[]>([]);
+  const recipientCount = recipientParticipantIndices.length;
   const [gammaDetection, setGammaDetection] = useState(0.75);
   const [gammaError, setGammaError] = useState(0.08);
   const [minimumCheckCount, setMinimumCheckCount] = useState(707);
@@ -226,6 +251,15 @@ export default function Home() {
   }, []);
 
   const events = useMemo<EventRow[]>(() => {
+    const preparedRecipientBinding =
+      recipient === null
+        ? undefined
+        : preparedSettlement?.recipient_bindings.find(
+            (binding) => binding.label === recipient,
+          );
+    const runRecipientBinding = preparedSettlement?.recipient_bindings.find(
+      (binding) => binding.label === run?.verification.recipient,
+    );
     if (!run) {
       return workflow.map((item, index) => ({
         label: item.title,
@@ -235,9 +269,13 @@ export default function Home() {
             : preparedRun && index === 0
               ? `${Number(preparedSettlement?.reserve_locked ?? 0).toLocaleString()} units encumbered on local Hardhat`
               : preparedRun && index === 1
-                ? `${preparedRun.recipient_count} recipients; M=${preparedRun.route_width}; ${preparedRun.total_quantum_states.toLocaleString()} total states`
+                ? `Participant ${(preparedSettlement?.holder_index ?? 0) + 1} is the holder; ${preparedRun.recipient_count} recipients; M=${preparedRun.route_width}; ${preparedRun.total_quantum_states.toLocaleString()} total states`
                 : preparedRun && index === 2
-                  ? "Choose one recipient now; preparation is already fixed"
+                  ? recipient === null
+                    ? "Choose one eligible recipient node; preparation is already fixed"
+                    : `Participant ${(preparedRecipientBinding?.participant_index ?? recipient) + 1} (protocol label 0x${recipient
+                        .toString(16)
+                        .padStart(2, "0")}) selected after preparation`
                   : "Waiting for a live run",
         state:
           running && activeStep === index
@@ -258,12 +296,14 @@ export default function Home() {
       },
       {
         label: "Q-token prepared",
-        detail: `${run.verification.recipient_count} recipients; M=${run.verification.route_width}; ${run.verification.total_quantum_states.toLocaleString()} states`,
+        detail: `P=${preparedSettlement?.participant_count ?? "—"}; holder Participant ${(preparedSettlement?.holder_index ?? 0) + 1}; J=${run.verification.recipient_count}; M=${run.verification.route_width}; ${run.verification.total_quantum_states.toLocaleString()} states`,
         state: "complete",
       },
       {
         label: "One-time route selected",
-        detail: shortHash(run.routingCommitment),
+        detail: `Participant ${(runRecipientBinding?.participant_index ?? run.verification.recipient) + 1} (protocol label 0x${run.verification.recipient
+          .toString(16)
+          .padStart(2, "0")}); commitment ${shortHash(run.routingCommitment)}`,
         state: "complete",
       },
       {
@@ -293,9 +333,21 @@ export default function Home() {
         state: run.settlement ? "complete" : "waiting",
       },
     ];
-  }, [run, running, activeStep, preparedRun, preparedSettlement]);
+  }, [run, running, activeStep, preparedRun, preparedSettlement, recipient]);
 
   async function prepareToken() {
+    const selectedHolderIndex = holderIndex;
+    const selectedRecipientParticipants = [...recipientParticipantIndices].sort(
+      (left, right) => left - right,
+    );
+    if (selectedHolderIndex === null) {
+      setError("Select one transfer initiator before preparation.");
+      return;
+    }
+    if (selectedRecipientParticipants.length < 2) {
+      setError("Select at least two eligible recipients before preparation.");
+      return;
+    }
     setRunning(true);
     setPreparedRun(null);
     setPreparedSettlement(null);
@@ -341,6 +393,9 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "prepare",
+          participant_count: participantCount,
+          holder_index: selectedHolderIndex,
+          recipient_indices: selectedRecipientParticipants,
           prepared,
         }),
       });
@@ -353,7 +408,7 @@ export default function Home() {
       const settlement: PreparedSettlement = await settlementResponse.json();
       setPreparedRun(prepared);
       setPreparedSettlement(settlement);
-      setRecipient(0);
+      setRecipient(null);
       setActiveStep(2);
     } catch (caught) {
       setError(
@@ -367,7 +422,10 @@ export default function Home() {
   }
 
   async function completeProtocol() {
-    if (!preparedRun || !preparedSettlement) return;
+    const selectedRecipient = recipient;
+    if (!preparedRun || !preparedSettlement || selectedRecipient === null) {
+      return;
+    }
     setRunning(true);
     setRun(null);
     setError("");
@@ -378,7 +436,7 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           token_id: preparedRun.token_id,
-          intended_recipient: recipient,
+          intended_recipient: selectedRecipient,
         }),
       });
       if (!presentResponse.ok) {
@@ -405,7 +463,7 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           presentation_id: presented.presentation_id,
-          recipient,
+          recipient: selectedRecipient,
         }),
       });
       if (!verifyResponse.ok) {
@@ -422,7 +480,7 @@ export default function Home() {
           body: JSON.stringify({
             action: "redeem",
             session_id: preparedSettlement.session_id,
-            selected_recipient: recipient,
+            selected_recipient: selectedRecipient,
             verification,
           }),
         });
@@ -462,7 +520,9 @@ export default function Home() {
     setRun(null);
     setError("");
     setActiveStep(0);
-    setRecipient(0);
+    setRecipient(null);
+    setHolderIndex(null);
+    setRecipientParticipantIndices([]);
   }
 
   return (
@@ -587,6 +647,49 @@ export default function Home() {
           </p>
         </div>
 
+        <div className="experiment-scope">
+          <div>
+            <span>Pre-established experimental state</span>
+            <p>
+              Wallet identities and reserve funding are advance setup
+              activities. The runner provisions a user-defined participant
+              pool, from which one holder and a separate recipient set are
+              selected before quantum preparation.
+            </p>
+          </div>
+          <dl>
+            <div>
+              <dt>Reserve provider</dt>
+              <dd>Issuer account</dd>
+            </div>
+            <div>
+              <dt>Participant pool</dt>
+              <dd>User-defined pool P</dd>
+            </div>
+            <div>
+              <dt>Initial reserve</dt>
+              <dd>1,000,000 units</dd>
+            </div>
+            <div>
+              <dt>Q-Token value</dt>
+              <dd>100,000 units</dd>
+            </div>
+            <div>
+              <dt>Recipient policy</dt>
+              <dd>2 ≤ J ≤ min(P−1, 256)</dd>
+            </div>
+            <div>
+              <dt>Session model</dt>
+              <dd>Fresh contract per run</dd>
+            </div>
+          </dl>
+          <p>
+            The issuer funds the claim. The selected holder receives and
+            measures the prepared states, retains the evidence, and later
+            selects one recipient from the separate J-recipient policy.
+          </p>
+        </div>
+
         <div className="runner-grid">
           <form
             className="control-panel"
@@ -609,23 +712,61 @@ export default function Home() {
 
             <div className="field-grid">
               <label>
-                How many possible recipients?
+                Candidate participant wallets in this experiment (P)
                 <input
                   type="number"
-                  min="2"
-                  max="256"
+                  min="3"
+                  max="257"
                   step="1"
-                  value={recipientCount}
+                  value={participantCount}
                   disabled={Boolean(preparedRun) || running}
                   onChange={(e) => {
                     const count = Math.max(
-                      2,
-                      Math.min(256, Number(e.target.value)),
+                      3,
+                      Math.min(257, Number(e.target.value)),
                     );
-                    setRecipientCount(count);
-                    setRecipient(0);
+                    setParticipantCount(count);
+                    setHolderIndex(null);
+                    setRecipientParticipantIndices([]);
+                    setRecipient(null);
                   }}
                 />
+              </label>
+
+              <label>
+                Transfer initiator / holder (selected before preparation)
+                <select
+                  value={holderIndex ?? ""}
+                  disabled={Boolean(preparedRun) || running}
+                  onChange={(e) => {
+                    const selected =
+                      e.target.value === "" ? null : Number(e.target.value);
+                    setHolderIndex(selected);
+                    setRecipientParticipantIndices((current) =>
+                      selected === null
+                        ? []
+                        : current.filter(
+                            (participantIndex) =>
+                              participantIndex !== selected,
+                          ),
+                    );
+                  }}
+                >
+                  <option value="" disabled>
+                    Choose a holder account…
+                  </option>
+                  {Array.from(
+                    { length: participantCount },
+                    (_, participantIndex) => (
+                    <option
+                      value={participantIndex}
+                      key={participantIndex}
+                    >
+                      Participant {participantIndex + 1}
+                    </option>
+                    ),
+                  )}
+                </select>
               </label>
 
               <label>
@@ -672,30 +813,82 @@ export default function Home() {
                 </select>
               </label>
 
-              <label>
-                Recipient selected after preparation
-                <select
-                  value={recipient}
-                  disabled={!preparedRun || running || Boolean(run)}
-                  onChange={(e) => setRecipient(Number(e.target.value))}
-                >
-                  {Array.from(
-                    { length: preparedRun?.recipient_count ?? recipientCount },
-                    (_, label) => (
-                      <option value={label} key={label}>
-                        Recipient {label} (label 0x
-                        {label.toString(16).padStart(2, "0")})
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
             </div>
+
+            {holderIndex !== null && !preparedRun && (
+              <div className="participant-recipient-panel">
+                <div>
+                  <span>Eligible recipients for this Q-Token</span>
+                  <strong>
+                    J={recipientCount} selected; choose 2–
+                    {Math.min(participantCount - 1, 256)}
+                  </strong>
+                </div>
+                <p>
+                  Select an ordered token-specific set from the participants
+                  other than Participant {holderIndex + 1}, the holder.
+                </p>
+                <div className="participant-actions">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRecipientParticipantIndices(
+                        Array.from(
+                          { length: participantCount },
+                          (_, participantIndex) => participantIndex,
+                        ).filter(
+                          (participantIndex) =>
+                            participantIndex !== holderIndex,
+                        ),
+                      )
+                    }
+                  >
+                    Select all remaining
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRecipientParticipantIndices([])}
+                  >
+                    Clear selection
+                  </button>
+                </div>
+                <div className="participant-checklist">
+                  {Array.from(
+                    { length: participantCount },
+                    (_, participantIndex) =>
+                      participantIndex === holderIndex ? null : (
+                        <label key={participantIndex}>
+                          <input
+                            type="checkbox"
+                            checked={recipientParticipantIndices.includes(
+                              participantIndex,
+                            )}
+                            disabled={running}
+                            onChange={(e) =>
+                              setRecipientParticipantIndices((current) =>
+                                e.target.checked
+                                  ? [...current, participantIndex].sort(
+                                      (left, right) => left - right,
+                                    )
+                                  : current.filter(
+                                      (candidate) =>
+                                        candidate !== participantIndex,
+                                    ),
+                              )
+                            }
+                          />
+                          <span>Participant {participantIndex + 1}</span>
+                        </label>
+                      ),
+                  )}
+                </div>
+              </div>
+            )}
 
             <p>
               {preparedRun
-                ? `Preparation is fixed for J=${preparedRun.recipient_count}, M=${preparedRun.route_width}, and ${preparedRun.total_quantum_states.toLocaleString()} total quantum states. Select exactly one recipient now.`
-                : `The default is J=2. The protocol uses M=ceil(log2 J) independent blocks, so this choice determines the total M × N states before preparation.`}
+                ? `Preparation is bound to Participant ${preparedSettlement ? preparedSettlement.holder_index + 1 : holderIndex !== null ? holderIndex + 1 : "—"} as holder and fixed for J=${preparedRun.recipient_count}, M=${preparedRun.route_width}, and ${preparedRun.total_quantum_states.toLocaleString()} total quantum states.`
+                : `Choose a participant pool, one holder, and at least two recipients before preparation. The post-preparation choice is limited to that fixed recipient set.`}
             </p>
 
             <label className="range-field">
@@ -753,17 +946,62 @@ export default function Home() {
               </label>
             </div>
 
+            {preparedRun && !run && (
+              <div className="recipient-selection-panel">
+                <span>Post-preparation recipient selection</span>
+                <label>
+                  Select one eligible recipient node
+                  <select
+                    value={recipient ?? ""}
+                    disabled={running}
+                    onChange={(e) =>
+                      setRecipient(
+                        e.target.value === "" ? null : Number(e.target.value),
+                      )
+                    }
+                  >
+                    <option value="" disabled>
+                      Choose a recipient node…
+                    </option>
+                    {preparedSettlement?.recipient_bindings.map((binding) => (
+                        <option value={binding.label} key={binding.label}>
+                          Participant {binding.participant_index + 1} —
+                          protocol label 0x
+                          {binding.label.toString(16).padStart(2, "0")}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <p>
+                  The eligible set is fixed. Choose exactly one node for the
+                  one-time route and local verification.
+                </p>
+              </div>
+            )}
+
             <button
               className="run-button"
               type="submit"
-              disabled={running || Boolean(run)}
+              disabled={
+                running ||
+                Boolean(run) ||
+                (!preparedRun &&
+                  (holderIndex === null || recipientCount < 2)) ||
+                (Boolean(preparedRun) && recipient === null)
+              }
             >
               <span>
                 {running
                   ? "Executing live protocol…"
                   : preparedRun
-                    ? "Route, verify, and settle"
-                    : "Prepare and lock Q-token"}
+                    ? recipient === null
+                      ? "Choose a recipient to continue"
+                      : "Route, verify, and settle"
+                    : holderIndex === null
+                      ? "Choose a holder to prepare"
+                      : recipientCount < 2
+                        ? "Select at least two recipients"
+                        : "Prepare and lock Q-token"}
               </span>
               <b aria-hidden="true">{running ? "•••" : "→"}</b>
             </button>
@@ -852,28 +1090,51 @@ export default function Home() {
                     <dd>{run.verification.detected_count.toLocaleString()}</dd>
                   </div>
                   <div>
-                    <dt>Checked</dt>
+                    <dt>Checked positions</dt>
                     <dd>
-                      {run.verification.check_count.toLocaleString()} /{" "}
-                      {run.verification.minimum_check_count.toLocaleString()} min
+                      {run.verification.check_count.toLocaleString()} total;{" "}
+                      {run.verification.minimum_check_count.toLocaleString()}{" "}
+                      min/block
                     </dd>
                   </div>
                   <div>
-                    <dt>Errors</dt>
+                    <dt>Bit mismatches</dt>
                     <dd>{run.verification.error_count.toLocaleString()}</dd>
                   </div>
                   <div>
-                    <dt>QBER</dt>
+                    <dt>Aggregate mismatch rate</dt>
+                    <dd>{percent(run.verification.error_rate)}</dd>
+                  </div>
+                  <div>
+                    <dt>Worst-block QBER</dt>
                     <dd>
-                      {percent(run.verification.maximum_block_error_rate)} worst
-                      block
+                      {percent(run.verification.maximum_block_error_rate)}
                     </dd>
+                  </div>
+                  <div>
+                    <dt>Conflict events</dt>
+                    <dd>Not evaluated—single presentation</dd>
                   </div>
                   <div>
                     <dt>Recipient policy</dt>
                     <dd>
                       J={run.verification.recipient_count}; M=
                       {run.verification.route_width}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Selected recipient</dt>
+                    <dd>
+                      Participant{" "}
+                      {(preparedSettlement?.recipient_bindings.find(
+                        (binding) =>
+                          binding.label === run.verification.recipient,
+                      )?.participant_index ?? run.verification.recipient) + 1}{" "}
+                      (protocol label 0x
+                      {run.verification.recipient
+                        .toString(16)
+                        .padStart(2, "0")}
+                      )
                     </dd>
                   </div>
                   <div>
@@ -952,6 +1213,51 @@ export default function Home() {
                   : "No fixture data"}
             </b>
           </div>
+          <div className="actor-grid">
+            <div>
+              <span>Reserve sender / issuer</span>
+              <code>
+                {preparedSettlement
+                  ? shortHash(
+                      run?.settlement?.issuer_address ??
+                        preparedSettlement.issuer_address,
+                    )
+                  : "Provisioned at setup"}
+              </code>
+              <small>Funds and encumbers the reserve-backed claim</small>
+            </div>
+            <div>
+              <span>Q-Token holder</span>
+              <code>
+                {preparedSettlement
+                  ? shortHash(
+                      run?.settlement?.holder_address ??
+                        preparedSettlement.holder_address,
+                    )
+                  : holderIndex === null
+                    ? "Selected before preparation"
+                    : `Participant ${holderIndex + 1}`}
+              </code>
+              <small>Presents evidence and selects one recipient</small>
+            </div>
+            <div>
+              <span>Selected recipient</span>
+              <code>
+                {run?.settlement
+                  ? shortHash(run.settlement.selected_recipient_address)
+                  : recipient === null
+                    ? "Selected after preparation"
+                    : `Participant ${
+                        (preparedSettlement?.recipient_bindings.find(
+                          (binding) => binding.label === recipient,
+                        )?.participant_index ?? recipient) + 1
+                      }; label 0x${recipient
+                        .toString(16)
+                        .padStart(2, "0")}`}
+              </code>
+              <small>Verifies locally and receives the entitlement</small>
+            </div>
+          </div>
           <div className="reserve-total">
             <span>Total reserve</span>
             <strong>
@@ -969,16 +1275,25 @@ export default function Home() {
           </div>
           <div className="balance-flow">
             <div>
-              <span>{run?.settlement ? "Issuer available" : "Encumbered"}</span>
+              <span>
+                {run?.settlement
+                  ? "Issuer available"
+                  : preparedSettlement
+                    ? "Issuer available / encumbered"
+                    : "Encumbered"}
+              </span>
               <strong>
                 {run?.settlement
-                  ? (
-                      Number(run.settlement.total_reserve) -
-                      Number(run.settlement.token_value)
+                  ? Number(
+                      run.settlement.issuer_available_reserve,
                     ).toLocaleString()
-                  : Number(
-                      preparedSettlement?.reserve_locked ?? 0,
-                    ).toLocaleString()}
+                  : preparedSettlement
+                    ? `${Number(
+                        preparedSettlement.issuer_available_reserve,
+                      ).toLocaleString()} / ${Number(
+                        preparedSettlement.issuer_encumbered_reserve,
+                      ).toLocaleString()}`
+                    : "0"}
               </strong>
             </div>
             <i aria-hidden="true">→</i>
@@ -993,24 +1308,42 @@ export default function Home() {
           </div>
           <p>
             {run?.settlement
-              ? `The selected label ${run.settlement.selected_recipient} received the ${Number(run.settlement.token_value).toLocaleString()}-unit token. All ${run.settlement.rejected_alternative_labels.length} alternative label claims were rejected after the canonical redemption.`
+              ? `Participant ${run.settlement.selected_recipient_participant_index + 1}, using protocol label ${run.settlement.selected_recipient}, received the ${Number(run.settlement.token_value).toLocaleString()}-unit token. All ${run.settlement.rejected_alternative_labels.length} alternative label claims were rejected after the canonical redemption.`
               : preparedSettlement
                 ? `The local contract is ${preparedSettlement.state_name}. Its ordered policy contains ${preparedSettlement.recipient_count} possible recipients; selection remains open until Stage II.`
                 : "Prepare a token to deploy the contract, deposit reserve, bind the ordered recipient policy, and activate the Q-token."}
           </p>
+          <div className="session-boundary">
+            <strong>Experimental session boundary</strong>
+            <span>
+              Every live run uses a fresh contract and a newly provisioned
+              1,000,000-unit reserve, so its balances begin from the same
+              controlled state.
+            </span>
+            <span>
+              In a persistent deployment, each 100,000-unit issuance reduces
+              the same issuer&apos;s available reserve by 100,000; two
+              issuances leave 800,000 available. If a request exceeds the
+              available reserve, the contract stops token creation with
+              <code> insufficient reserve</code> and preserves the existing
+              reserve state.
+            </span>
+          </div>
         </div>
       </section>
 
       <section className="evidence-section" id="evidence">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Evaluation evidence</p>
-            <h2>What has actually been executed</h2>
+            <p className="eyebrow">Stored manuscript evidence</p>
+            <h2>Experimental results reported in the paper</h2>
           </div>
           <p>
-            Every value below comes from the saved experiment outputs. The IBM
-            result is reported as a limited primitive-level hardware spot-check,
-            not as an end-to-end S-token or security experiment.
+            Every value and plot below comes from saved experiment outputs
+            reported in the accompanying paper. Live runs above demonstrate
+            individual executions and do not overwrite this stored evidence.
+            The IBM result is a primitive-level hardware spot-check rather than
+            an end-to-end S-token experiment.
           </p>
         </div>
 
@@ -1021,7 +1354,7 @@ export default function Home() {
             <p>Every tested J at N = 2,048, moderate noise</p>
           </article>
           <article>
-            <span>Conflicting acceptance</span>
+            <span>Observed conflicting-acceptance events</span>
             <strong>0 / 4,000</strong>
             <p>Every tested J at N = 2,048, Breidbart strategy</p>
           </article>
@@ -1120,9 +1453,9 @@ export default function Home() {
                   J = {verifiedRun.recipientCount}, M = {verifiedRun.routeWidth},{" "}
                   {verifiedRun.totalStates.toLocaleString()} states;{" "}
                   {verifiedRun.detectedCount.toLocaleString()} detected;{" "}
-                  {verifiedRun.errorCount} errors; aggregate{" "}
-                  {percent(verifiedRun.errorRate)} QBER; worst block{" "}
-                  {percent(verifiedRun.maximumBlockErrorRate)} QBER
+                  {verifiedRun.errorCount} bit mismatches; aggregate mismatch rate{" "}
+                  {percent(verifiedRun.errorRate)}; worst-block QBER{" "}
+                  {percent(verifiedRun.maximumBlockErrorRate)}
                 </td>
                 <td>Local stochastic simulation</td>
               </tr>

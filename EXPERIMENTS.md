@@ -34,8 +34,9 @@ Stage-I transcript is checked at all \(J\) labels. The outputs report:
 - every recipient-pair conflict rate, including label Hamming distance; and
 - Wilson 95% intervals for intended and conflicting acceptance.
 
-Zero observed conflicts retain a positive finite-sample upper endpoint and do
-not instantiate a protocol-level unforgeability parameter.
+Zero observed conflicting-acceptance events retain a positive finite-sample
+upper endpoint and do not instantiate a protocol-level unforgeability
+parameter.
 
 ## E4: noise, loss, and threshold sensitivity
 
@@ -87,7 +88,10 @@ redeems once on Hardhat; checks that labels 0, 1, 2, and 4 fail; and verifies th
 reserve invariant.
 
 The dashboard executes the same component chain in two visible stages against a
-persistent localhost Hardhat node.
+persistent localhost Hardhat node. Preparation leaves the recipient unselected;
+the second stage becomes available only after an explicit post-preparation
+choice. Its single-presentation panel reports bit mismatches and QBER, while
+conflicting-acceptance events remain a separate multi-presentation experiment.
 
 ## E9: optional IBM hardware spot-check
 
