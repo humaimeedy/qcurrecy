@@ -306,6 +306,7 @@ def prepare_presentation(
     rng: np.random.Generator,
     mode: str = "honest",
     recipient_count: int = 2,
+    targeted_pair: tuple[int, int] | None = None,
 ) -> PreparedPresentation:
     """Execute multi-recipient QT1 Stage I."""
     if token_size <= 0:
@@ -332,6 +333,25 @@ def prepare_presentation(
     elif mode == "random":
         outcomes = rng.integers(0, 2, shape, dtype=np.int8)
         routing_mask = rng.integers(0, 2, shape, dtype=np.int8)
+    elif mode == "adjacent":
+        if targeted_pair is None:
+            raise ValueError("adjacent mode requires a targeted recipient pair")
+        first, second = targeted_pair
+        if not 0 <= first < recipient_count or not 0 <= second < recipient_count:
+            raise ValueError("targeted recipients must be eligible")
+        if first == second or (first ^ second).bit_count() != 1:
+            raise ValueError("adjacent mode requires labels at Hamming distance one")
+        first_bits = recipient_bits(first, route_width)
+        second_bits = recipient_bits(second, route_width)
+        differing_blocks = first_bits != second_bits
+        measurement = rng.integers(0, 2, shape, dtype=np.int8)
+        measurement[differing_blocks, :] = 2
+        outcomes = _sample_outcomes(prep_basis, prep_bit, measurement, profile, rng)
+        routing_mask = rng.integers(0, 2, shape, dtype=np.int8)
+        routing_mask[~differing_blocks, :] = np.bitwise_xor(
+            measurement[~differing_blocks, :],
+            selection_bits[~differing_blocks, :],
+        )
     else:
         raise ValueError(f"unsupported presentation mode: {mode}")
 
@@ -354,6 +374,7 @@ def make_presentation(
     mode: str = "honest",
     intended_recipient: int = 0,
     recipient_count: int = 2,
+    targeted_pair: tuple[int, int] | None = None,
 ) -> Presentation:
     """Generate one fixed transcript and route it to one of ``recipient_count`` labels."""
     prepared = prepare_presentation(
@@ -363,6 +384,7 @@ def make_presentation(
         rng,
         mode,
         recipient_count,
+        targeted_pair,
     )
     return prepared.route(intended_recipient)
 

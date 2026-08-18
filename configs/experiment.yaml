@@ -31,6 +31,22 @@ simulation:
   error_thresholds: [0.00, 0.02, 0.05, 0.08, 0.10, 0.15, 0.20]
   threshold_token_size: 512
   threshold_trials: 4000
+security_analysis:
+  analytic_token_sizes: [64, 96, 128, 192, 256, 384, 512, 768, 1024, 2048, 4096, 8192]
+  empirical_token_sizes: [64, 96, 128, 192, 256, 512]
+  targeted_pair_trials: 10000
+  illustrative_risk_tolerances: [0.001, 0.000001, 0.000000001]
+capacity_model:
+  transactions: 1000
+  operating_window_hours: 8
+  preparation_window_hours: 1
+  recipient_count: 5
+  token_size: 2048
+  token_value_units: 100000
+  reserve_coverage_factor: 1.0
+  annual_funding_rate: 0.05
+  lock_duration_hours: 2
+  sensitivity_lock_duration_hours: [0.25, 1, 2, 4, 8]
 benchmark:
   token_sizes: [128, 512, 2048, 8192]
   direct_repetitions: 1000

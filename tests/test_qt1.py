@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+import pytest
 
 from qcurrency_experiments.aer_calibration import calibrate_profile
 from qcurrency_experiments.qt1 import (
@@ -174,3 +175,30 @@ def test_maximum_256_recipient_label_routes_in_one_byte() -> None:
 def test_minimum_check_count_derivation_meets_shortfall_bound() -> None:
     assert derive_minimum_check_count(128, 0.75, 0.001) == 33
     assert derive_minimum_check_count(512, 0.75, 0.001) == 162
+
+
+def test_adjacent_strategy_targets_one_differing_binary_block() -> None:
+    profile = calibrate_profile("ideal-adjacent-test", 4096, 0.0, 0.0, 73)
+    prepared = prepare_presentation(
+        256,
+        0.9,
+        profile,
+        np.random.default_rng(79),
+        "adjacent",
+        5,
+        (0, 1),
+    )
+    assert prepared.route_width == 3
+    assert prepared.total_quantum_states == 768
+    assert prepared.route(0).recipient_count == 5
+
+    with pytest.raises(ValueError, match="Hamming distance one"):
+        prepare_presentation(
+            256,
+            0.9,
+            profile,
+            np.random.default_rng(83),
+            "adjacent",
+            5,
+            (0, 3),
+        )

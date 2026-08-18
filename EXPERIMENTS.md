@@ -93,7 +93,83 @@ the second stage becomes available only after an explicit post-preparation
 choice. Its single-presentation panel reports bit mismatches and QBER, while
 conflicting-acceptance events remain a separate multi-presentation experiment.
 
-## E9: optional IBM hardware spot-check
+## E9: targeted adjacent-label finite-size analysis
+
+The pair-aware analysis selects two eligible recipient labels at Hamming
+distance one. The holder uses Breidbart-basis evidence in the differing QT1
+block and matched random-basis evidence in every common block. For the
+calibrated moderate-noise profile, the analysis computes the complete
+attack-specific dual-acceptance probability by summing the binomial detection,
+check-set, and mismatch distributions over their full support. Independent
+10,000-trial Monte Carlo conditions at
+\(N\in\{64,96,128,192,256,512\}\) check the calculation for
+\(J\in\{2,3,5,7\}\). The calculation characterizes this stated strategy under
+the independent calibrated model; the protocol-level theorem retains the QT1
+unforgeability premise.
+
+## E10: reserve and preparation-capacity sensitivity
+
+The executable capacity model uses Little's law to relate transaction rate,
+reserve-lock duration, and average encumbered reserve. It also derives the
+required quantum-state preparation rate from \(M N\) states per Q-Token. The
+declared example uses 1,000 fixed-denomination transfers over eight hours,
+\(J=5\), \(N=2048\), a two-hour lock duration, a 100,000-unit token value,
+unit reserve coverage, and a 5\% annual funding rate. Lock-duration sensitivity
+is reported at 0.25, 1, 2, 4, and 8 hours. These inputs are transparent
+illustrative assumptions rather than observed demand or market cost.
+
+## E11: Besu QBFT settlement evaluation
+
+The same Solidity settlement contract is executed on local Docker networks
+using Hyperledger Besu 26.7.1 and QBFT. Separate four- and seven-validator
+topologies use a one-second block period, two-second request timeout, an RPC
+node, fixed 30,000,000 block gas limit, and zero minimum gas price. The matrix
+contains:
+
+- a connected smoke run for contract deployment, reserve deposit, token
+  activation, FastAPI evidence preparation, recipient-local verification,
+  EIP-712 certification, redemption, alternative-label rejection, and reserve
+  conservation;
+- 50 measured settlement-latency repetitions after five warmups for each
+  \(J\in\{2,3,5,7\}\);
+- ten measured throughput repetitions after two warmups for submitted batches
+  of 1, 10, 25, 50, and 100 independent redemptions; and
+- QBFT availability tests with \(f=\lfloor(n-1)/3\rfloor\) validators
+  unavailable, progression paused with \(f+1\) unavailable, and settlement
+  recovery after one validator restarts. In-threshold commitment uses a bounded
+  180-second observation window that accommodates proposer changes and QBFT's
+  increasing round timeouts while preserving the measured confirmation time.
+  Recovery timing distinguishes the
+  first committed block after quorum restoration from commitment of the
+  transaction submitted during the pause. The identical signed transaction is
+  rebroadcast only when the RPC transaction pool requires it, and the evidence
+  records whether this policy was exercised.
+
+The Besu scripts use explicit conservative gas limits for deployment and each
+state-changing contract operation. The measured token path uses 1,000,000 for
+preparation, 200,000 for activation, and 500,000 for certificate-based
+redemption. This removes RPC gas-estimation requests from the measured path
+while preserving receipt-level gas-use measurements for every completed
+transaction.
+
+Each submitting account uses an ethers `NonceManager`, preserving an explicit
+sequential nonce stream when the RPC node's latest-state view follows a newly
+committed transaction by a short interval. Every topology artifact records this
+submission policy.
+
+The runner records validator count, block configuration, software and host
+metadata, transaction receipts, block intervals, latency distributions,
+throughput, quorum-loss observations, recovery, and reserve invariants. A
+SHA-256 manifest binds the processed artifacts to the exact Besu, contract,
+runner, dependency-lock, and experiment-configuration files used. The post-run
+validator verifies the complete topology matrix, repetition totals, reserve
+conservation, fault-threshold progression, below-quorum pause, block-production
+recovery, pending-settlement commitment, and
+the manifest hashes before producing compact manuscript tables. The
+experiment evaluates a controlled single-host multi-process deployment; wider
+deployment validation covers physical multi-host and institutional conditions.
+
+## E12: optional IBM hardware spot-check
 
 Six circuits with 1,024 shots each compare deterministic matched-basis
 measurements and Breidbart distributions. The saved completed job ran on

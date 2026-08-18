@@ -23,4 +23,17 @@ export default defineConfig({
       },
     },
   },
+  networks: {
+    besu: {
+      type: "http",
+      chainType: "generic",
+      chainId: 4_355_592,
+      url: process.env.BESU_RPC_URL ?? "http://127.0.0.1:8545",
+      gasPrice: 0,
+      accounts: {
+        mnemonic: "test test test test test test test test test test test junk",
+        count: 16,
+      },
+    },
+  },
 });

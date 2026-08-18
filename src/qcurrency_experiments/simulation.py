@@ -160,6 +160,82 @@ def simulate_condition(**kwargs) -> dict[str, float | int | str]:
     return summary
 
 
+def simulate_targeted_adjacent_pair_condition(
+    *,
+    token_size: int,
+    recipient_count: int,
+    trials: int,
+    detection_probability: float,
+    gamma_detection: float,
+    gamma_error: float,
+    minimum_check_count: int,
+    profile: CalibrationProfile,
+    seed: int,
+    targeted_pair: tuple[int, int] = (0, 1),
+) -> dict[str, float | int | str]:
+    """Evaluate a pair-aware attack against labels at Hamming distance one."""
+    first, second = targeted_pair
+    if (first ^ second).bit_count() != 1:
+        raise ValueError("targeted_pair must have Hamming distance one")
+    rng = np.random.default_rng(seed)
+    first_accepts = 0
+    second_accepts = 0
+    conflicts = 0
+    for _ in range(trials):
+        presentation = make_presentation(
+            token_size,
+            detection_probability,
+            profile,
+            rng,
+            "adjacent",
+            first,
+            recipient_count,
+            targeted_pair,
+        )
+        first_result = verify(
+            presentation,
+            first,
+            gamma_detection,
+            gamma_error,
+            minimum_check_count,
+        )
+        second_result = verify(
+            presentation,
+            second,
+            gamma_detection,
+            gamma_error,
+            minimum_check_count,
+        )
+        first_accepts += int(first_result.accepted)
+        second_accepts += int(second_result.accepted)
+        conflicts += int(first_result.accepted and second_result.accepted)
+    interval = wilson_interval(conflicts, trials)
+    return {
+        "profile": profile.name,
+        "mode": "targeted_adjacent",
+        "recipient_count": recipient_count,
+        "route_width": route_width_for_recipient_count(recipient_count),
+        "token_size": token_size,
+        "total_quantum_states": route_width_for_recipient_count(recipient_count)
+        * token_size,
+        "target_recipient_a": first,
+        "target_recipient_b": second,
+        "hamming_distance": 1,
+        "trials": trials,
+        "detection_probability": detection_probability,
+        "gamma_detection": gamma_detection,
+        "gamma_error": gamma_error,
+        "minimum_check_count": minimum_check_count,
+        "first_accepts": first_accepts,
+        "second_accepts": second_accepts,
+        "dual_accepts": conflicts,
+        "dual_accept_rate": conflicts / trials,
+        "dual_ci_low": interval[0],
+        "dual_ci_high": interval[1],
+        "seed": seed,
+    }
+
+
 def write_csv(records: list[dict], path: Path) -> None:
     if not records:
         raise ValueError("records must not be empty")

@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-08-17T22:35:29.6543823Z",
+  "validatorCounts": [
+    4,
+    7
+  ],
+  "latencyRepetitions": 50,
+  "latencyWarmups": 5,
+  "throughputRepetitions": 10,
+  "throughputWarmups": 2,
+  "readinessTimeoutMs": 600000,
+  "repositoryCommit": "c25a11772f2974b73c66ecd9e06abb837dc336fe",
+  "workingTreeDirty": true,
+  "sourceFiles": [
+    {
+      "path": "besu/docker-compose.yml",
+      "bytes": 4121,
+      "sha256": "CA2B27C1B7F441BE44CE623CADBF1F6CB6D7349AD71FCCF1CB373C2DC0840E65"
+    },
+    {
+      "path": "besu/run-experiments.ps1",
+      "bytes": 9841,
+      "sha256": "F1EFEE40E702605ABBA5999C03741AC6AE62FE54BC5D431AB3B4534D21BA968A"
+    },
+    {
+      "path": "besu/scripts/setup-network.mjs",
+      "bytes": 5607,
+      "sha256": "231DA2E406742B27719EAEA39449927F25CCBE3E424ECB9C4DC8FEDBA4B681CC"
+    },
+    {
+      "path": "besu/scripts/wait-ready.mjs",
+      "bytes": 2063,
+      "sha256": "34825ACB26D43660F03B21BB42DB7CAF4D84EF996569CA88CA3F6B7834AA2AE1"
+    },
+    {
+      "path": "configs/experiment.yaml",
+      "bytes": 2058,
+      "sha256": "280ED161AA316F69F4768CA9C37ECAD813CA054D35070EB6B9735792864C109D"
+    },
+    {
+      "path": "src/qcurrency_experiments/besu_evidence.py",
+      "bytes": 15940,
+      "sha256": "9F557476AC9C15BAC751B28D2CDDD98605FCFF2F1705055C1AA8D3E9FF3DFF3C"
+    },
+    {
+      "path": "hardhat/contracts/QCurrencySettlement.sol",
+      "bytes": 17224,
+      "sha256": "DC9EBCBF93E481047EC5552CE86E5AADCCBC03F718C12DA4875630FBEA186F48"
+    },
+    {
+      "path": "hardhat/hardhat.config.ts",
+      "bytes": 1045,
+      "sha256": "CCEFA6E7841D75C6B0290BE0DC0B1BF912B63E315CB90693D7A135F918C680FE"
+    },
+    {
+      "path": "hardhat/package.json",
+      "bytes": 1467,
+      "sha256": "78CC4483910ABFBECFBC045F6FFFE88530FB4191E7C030DB50044FA773F5A94A"
+    },
+    {
+      "path": "hardhat/pnpm-lock.yaml",
+      "bytes": 61825,
+      "sha256": "66C87D3F0963AA4A5C88FFB9696D35BBC02BE48D08893834959478ED8264F93D"
+    },
+    {
+      "path": "hardhat/scripts/besu-smoke.ts",
+      "bytes": 7351,
+      "sha256": "605FD4B9B86FFD2D2272A1566152F2FCF39C4CB4E8B41970D00D60E6B616A363"
+    },
+    {
+      "path": "hardhat/scripts/besu-benchmark.ts",
+      "bytes": 14283,
+      "sha256": "E6991CAB86DFAFBA965941E421F88BD393498360BDC07A8492EB84363F71B379"
+    },
+    {
+      "path": "hardhat/scripts/besu-throughput.ts",
+      "bytes": 13088,
+      "sha256": "C7D1A9ACF9A1AC30DD3DB27DA901EAB5BBC55FF980949E4930F355A5E83B2CAF"
+    },
+    {
+      "path": "hardhat/scripts/besu-fault.ts",
+      "bytes": 13777,
+      "sha256": "E0DD2BA9E3BFEA49E1E93093379DC55BBB8BFCF0009C775AC5EF9E1BF445EB75"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "name": "besu_fault_validators4.json",
+      "bytes": 1966,
+      "sha256": "ED0DEC62C0468823AF7E74CEB970A621738265E92EB4505C106B492B98D2911F"
+    },
+    {
+      "name": "besu_fault_validators7.json",
+      "bytes": 2000,
+      "sha256": "DAC994AD6C9C6A5AB722B6ED7AFB23EA956E690EA93925FC365A49E1BB0C8B17"
+    },
+    {
+      "name": "besu_latency_raw_validators4.csv",
+      "bytes": 69103,
+      "sha256": "B619A2BBF529F43C94D497C033868B171B35667C75B7EEDC9B40F0AB813AEED3"
+    },
+    {
+      "name": "besu_latency_raw_validators7.csv",
+      "bytes": 69197,
+      "sha256": "9D9F97D6359819077850E982572EB3E678028382D9411A6FC0BB7EAEC51175A7"
+    },
+    {
+      "name": "besu_latency_summary_validators4.json",
+      "bytes": 10002,
+      "sha256": "EFC565C7C2F29CDF0AABE90AEF757135FD55A17B22F261D467B398EE8F9DEEE2"
+    },
+    {
+      "name": "besu_latency_summary_validators7.json",
+      "bytes": 10032,
+      "sha256": "D82A04E1C67E7176E457EFE120A299772D80F2E127E0719DF45172AF51528823"
+    },
+    {
+      "name": "besu_smoke_validators4.json",
+      "bytes": 11535,
+      "sha256": "538E96B08101A9514F5355C728873A257DB5B93663469D81E29B86A04F21AD10"
+    },
+    {
+      "name": "besu_smoke_validators7.json",
+      "bytes": 11530,
+      "sha256": "F5D5223C7E530774ACA346241B9638F9659E6DAB0D503ECA1E82AE7977FBC9F7"
+    },
+    {
+      "name": "besu_throughput_batches_validators4.csv",
+      "bytes": 3214,
+      "sha256": "822F8B82710130B840FD54749D2EDFA33212F363677ADE7932F7B23644FA261C"
+    },
+    {
+      "name": "besu_throughput_batches_validators7.csv",
+      "bytes": 3240,
+      "sha256": "4338434FCC4CD27E089025F97FA2CF2478C617E68238627EDB59B394CF8034E9"
+    },
+    {
+      "name": "besu_throughput_summary_validators4.json",
+      "bytes": 9372,
+      "sha256": "39AEE50CDC2FD87DD8E22DF1CF1B9F94BB74074C05C3FF1DE33034384A483EE3"
+    },
+    {
+      "name": "besu_throughput_summary_validators7.json",
+      "bytes": 9403,
+      "sha256": "5837D3B8465EBE4902EAC2CD7690A3AA06C6345674619B550B04D98B57ED0E5C"
+    },
+    {
+      "name": "besu_throughput_transactions_validators4.csv",
+      "bytes": 387328,
+      "sha256": "28B98C02E3460EEEE9E2A98BE0D6CB38D560D55D691021A9A7F07F88AA4281F7"
+    },
+    {
+      "name": "besu_throughput_transactions_validators7.csv",
+      "bytes": 387957,
+      "sha256": "90021636AB132A3FCFD5E198718E5DD31533A783ECAA92B0DEA41F69C6F131EA"
+    }
+  ]
+}

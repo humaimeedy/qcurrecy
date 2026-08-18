@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-08-17T22:34:14.390Z",
+  "besuVersion": "besu/v26.7.1/linux-x86_64/openjdk-java-25",
+  "chainId": "4355592",
+  "validatorCount": 7,
+  "toleratedFaultCount": 2,
+  "blockPeriodSeconds": 1,
+  "requestTimeoutSeconds": 2,
+  "nonceManagement": "ethers NonceManager per submitting signer",
+  "explicitGasLimits": {
+    "deployment": "8000000",
+    "grantRole": "200000",
+    "onboardRecipients": "2000000",
+    "depositReserve": "200000",
+    "createPreparingToken": "1000000",
+    "activateToken": "200000",
+    "redeemWithCertificate": "500000"
+  },
+  "hostEnvironment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "processor": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16995729408,
+    "nodeVersion": "v24.17.0"
+  },
+  "baselineHeight": 89,
+  "withinFaultThreshold": {
+    "stoppedValidators": [
+      "validator7",
+      "validator6"
+    ],
+    "observationLimitMs": 180000,
+    "committed": true,
+    "confirmationMs": 2204.1707000000024,
+    "transactionHash": "0x150e61c334d37fe0d01dd06386ee540d2126aa7ca0e910f5525401536ad6d133",
+    "blockNumber": 105
+  },
+  "belowQuorum": {
+    "additionallyStoppedValidator": "validator5",
+    "totalUnavailableValidators": 3,
+    "observationWindowMs": 6000,
+    "blockHeightAtStart": 107,
+    "blockHeightAtEnd": 107,
+    "blockProductionPaused": true,
+    "settlementObservationMs": 8009.199399999998,
+    "committedDuringObservation": false
+  },
+  "recoveredQuorum": {
+    "restartedValidator": "validator5",
+    "blockProductionResumed": true,
+    "firstCommittedBlockAfterRestart": 109,
+    "blockProductionRecoveryMs": 100821.7939,
+    "transactionRebroadcast": false,
+    "pendingSettlementCommitted": true,
+    "confirmationMsAfterRestart": 102961.20029999998,
+    "transactionHash": "0x13b24035fe1dd20de9d27e3dfbc4c135138be15e44d3f3ee7329022a8661885d",
+    "blockNumber": 108
+  },
+  "finalHeight": 109,
+  "reserveInvariantHolds": true
+}

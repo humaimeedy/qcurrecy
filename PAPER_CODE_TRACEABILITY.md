@@ -1,6 +1,6 @@
 # Paper-to-code traceability
 
-| C7 claim or artifact | Reproducible source |
+| V5 claim or artifact | Reproducible source |
 |---|---|
 | BB84 and Breidbart circuit calibration | `src/qcurrency_experiments/aer_calibration.py`; `outputs/raw/aer_calibration.json` |
 | Honest, random, and Breidbart presentations; immutable Stage-I transcript; blind one-time Stage-II route; preparation/routing/evidence domain separation | `src/qcurrency_experiments/qt1.py`; `tests/test_qt1.py` |
@@ -8,6 +8,8 @@
 | Token-size and conflicting-presentation table | `src/qcurrency_experiments/simulation.py`; `outputs/processed/size_attack_sweep.csv` |
 | Configurable \(2\leq J\leq256\), \(M=\lceil\log_2J\rceil\), one-byte labels/routing, and per-block verification | `src/qcurrency_experiments/qt1.py`; `src/qcurrency_experiments/api.py`; `tests/test_qt1.py`; `tests/test_api.py` |
 | Multi-recipient \(J=\{2,3,5,7\}\) security and pairwise conflict grid | `src/qcurrency_experiments/simulation.py`; `outputs/processed/recipient_scaling_sweep.csv`; `outputs/processed/recipient_pair_sweep.csv` |
+| Targeted adjacent-label attack and exact attack-specific finite-size calculation | `src/qcurrency_experiments/security_analysis.py`; `src/qcurrency_experiments/statistics.py`; `outputs/processed/targeted_adjacent_attack.csv`; `outputs/processed/analytic_adjacent_conflict.csv`; `outputs/figures/targeted_adjacent_security.pdf` |
+| Reserve-lock duration, average encumbrance, opportunity cost, and quantum-state preparation sensitivity | `src/qcurrency_experiments/capacity_model.py`; `configs/experiment.yaml`; `outputs/processed/reserve_capacity_summary.json`; `outputs/processed/reserve_capacity_sensitivity.csv`; `tests/test_capacity_model.py` |
 | Noise and loss results | `outputs/processed/noise_loss_sweep.csv` |
 | Threshold trade-off | `outputs/processed/threshold_tradeoff.csv` |
 | Wilson confidence intervals | `src/qcurrency_experiments/statistics.py` |
@@ -19,6 +21,7 @@
 | Five-recipient mapping and one-of-five settlement, replay, label substitution, model thresholds, timing, revocation, reserve, and 256-recipient-limit tests | `hardhat/test/QCurrencySettlement.ts` |
 | Gas counts | `hardhat/scripts/benchmark.ts`; `outputs/processed/hardhat_benchmark.json` |
 | Connected five-recipient FastAPI-to-Hardhat run and four competing-label rejections | `hardhat/scripts/e2e-api.ts`; `outputs/processed/e2e_api_hardhat.json` |
+| Four- and seven-validator Besu QBFT latency, throughput, and quorum-loss/recovery evaluation | `besu/run-experiments.ps1`; `besu/docker-compose.yml`; `hardhat/scripts/besu-benchmark.ts`; `hardhat/scripts/besu-throughput.ts`; `hardhat/scripts/besu-fault.ts`; `src/qcurrency_experiments/besu_evidence.py`; `outputs/processed/besu_experiment_manifest.json` |
 | Live two-stage localhost interface with deferred recipient selection and Hardhat settlement | `dashboard/app/page.tsx`; `dashboard/app/api/settlement/route.ts` |
 | Protocol, performance, multi-recipient security, and scaling figures | `src/qcurrency_experiments/plots.py`; `outputs/figures` |
 | IBM rehearsal and completed hardware spot-check | `src/qcurrency_experiments/ibm_rehearsal.py`; `src/qcurrency_experiments/ibm_hardware.py`; `outputs/processed/ibm_hardware.json` |

@@ -1,0 +1,214 @@
+{
+  "status": "validated",
+  "manifestGeneratedAt": "2026-08-17T22:35:29.6543823Z",
+  "validatorCounts": [
+    4,
+    7
+  ],
+  "latency": [
+    {
+      "validatorCount": 4,
+      "recipientCount": 2,
+      "routeWidth": 1,
+      "operationalMedianMs": 96.01755000000048,
+      "operationalP95Ms": 138.88978000000097,
+      "settlementMedianMs": 1140.9130999999907,
+      "settlementP95Ms": 1749.7016050000034,
+      "leadMedianMs": 1140.9288499999966,
+      "leadP95Ms": 1749.726795
+    },
+    {
+      "validatorCount": 4,
+      "recipientCount": 3,
+      "routeWidth": 2,
+      "operationalMedianMs": 95.95994999998948,
+      "operationalP95Ms": 108.83324000000721,
+      "settlementMedianMs": 1130.7669500000047,
+      "settlementP95Ms": 1166.2382200000109,
+      "leadMedianMs": 1130.7896499999915,
+      "leadP95Ms": 1166.260225000026
+    },
+    {
+      "validatorCount": 4,
+      "recipientCount": 5,
+      "routeWidth": 3,
+      "operationalMedianMs": 92.83655000003637,
+      "operationalP95Ms": 112.76165000000908,
+      "settlementMedianMs": 1129.6555000000226,
+      "settlementP95Ms": 1167.6877849999669,
+      "leadMedianMs": 1129.6744500000204,
+      "leadP95Ms": 1167.702079999994
+    },
+    {
+      "validatorCount": 4,
+      "recipientCount": 7,
+      "routeWidth": 3,
+      "operationalMedianMs": 88.49420000001555,
+      "operationalP95Ms": 108.18830500001786,
+      "settlementMedianMs": 1129.400100000028,
+      "settlementP95Ms": 1162.7298800000397,
+      "leadMedianMs": 1129.4259999999776,
+      "leadP95Ms": 1162.7567849999991
+    },
+    {
+      "validatorCount": 7,
+      "recipientCount": 2,
+      "routeWidth": 1,
+      "operationalMedianMs": 88.37414999998873,
+      "operationalP95Ms": 112.32813999999996,
+      "settlementMedianMs": 1139.9572499999995,
+      "settlementP95Ms": 1193.7547500000014,
+      "leadMedianMs": 1139.9782500000001,
+      "leadP95Ms": 1193.7774700000011
+    },
+    {
+      "validatorCount": 7,
+      "recipientCount": 3,
+      "routeWidth": 2,
+      "operationalMedianMs": 92.91939999998431,
+      "operationalP95Ms": 159.33824499997425,
+      "settlementMedianMs": 1141.3693499999936,
+      "settlementP95Ms": 1307.2349450000386,
+      "leadMedianMs": 1141.393700000015,
+      "leadP95Ms": 1307.2807200000009
+    },
+    {
+      "validatorCount": 7,
+      "recipientCount": 5,
+      "routeWidth": 3,
+      "operationalMedianMs": 90.33005000001867,
+      "operationalP95Ms": 118.40191000001504,
+      "settlementMedianMs": 1130.552800000005,
+      "settlementP95Ms": 1214.6710649999907,
+      "leadMedianMs": 1130.5872999999847,
+      "leadP95Ms": 1214.6965199999831
+    },
+    {
+      "validatorCount": 7,
+      "recipientCount": 7,
+      "routeWidth": 3,
+      "operationalMedianMs": 91.0542500000447,
+      "operationalP95Ms": 114.64471999999367,
+      "settlementMedianMs": 1126.1269999999786,
+      "settlementP95Ms": 1189.4386200000183,
+      "leadMedianMs": 1126.1416999999783,
+      "leadP95Ms": 1189.4689799999876
+    }
+  ],
+  "throughput": [
+    {
+      "validatorCount": 4,
+      "batchSize": 1,
+      "throughputMedianTps": 0.87264607691779,
+      "throughputP95Tps": 1.583433090316962,
+      "batchMedianMs": 1145.93995,
+      "confirmationMedianMs": 1099.9093500000017,
+      "transactionsPerBlockMedian": 1
+    },
+    {
+      "validatorCount": 4,
+      "batchSize": 10,
+      "throughputMedianTps": 11.432363051958191,
+      "throughputP95Tps": 12.231791931763334,
+      "batchMedianMs": 874.7321999999986,
+      "confirmationMedianMs": 723.8836999999985,
+      "transactionsPerBlockMedian": 10
+    },
+    {
+      "validatorCount": 4,
+      "batchSize": 25,
+      "throughputMedianTps": 11.298313831679238,
+      "throughputP95Tps": 18.132685695364085,
+      "batchMedianMs": 2212.7560499999963,
+      "confirmationMedianMs": 1634.4404500000092,
+      "transactionsPerBlockMedian": 25
+    },
+    {
+      "validatorCount": 4,
+      "batchSize": 50,
+      "throughputMedianTps": 13.721141189909858,
+      "throughputP95Tps": 16.602341764607978,
+      "batchMedianMs": 3644.167949999988,
+      "confirmationMedianMs": 2761.2098499999847,
+      "transactionsPerBlockMedian": 25
+    },
+    {
+      "validatorCount": 4,
+      "batchSize": 100,
+      "throughputMedianTps": 7.278277551524267,
+      "throughputP95Tps": 9.090356597492356,
+      "batchMedianMs": 13795.347000000009,
+      "confirmationMedianMs": 10643.785900000017,
+      "transactionsPerBlockMedian": 75
+    },
+    {
+      "validatorCount": 7,
+      "batchSize": 1,
+      "throughputMedianTps": 1.58168187798351,
+      "throughputP95Tps": 1.651815407971205,
+      "batchMedianMs": 632.2409500000031,
+      "confirmationMedianMs": 578.7641499999991,
+      "transactionsPerBlockMedian": 1
+    },
+    {
+      "validatorCount": 7,
+      "batchSize": 10,
+      "throughputMedianTps": 5.387668277512725,
+      "throughputP95Tps": 8.03852602229201,
+      "batchMedianMs": 1856.107250000001,
+      "confirmationMedianMs": 1477.6525000000038,
+      "transactionsPerBlockMedian": 10
+    },
+    {
+      "validatorCount": 7,
+      "batchSize": 25,
+      "throughputMedianTps": 11.32069738940244,
+      "throughputP95Tps": 16.830418807012975,
+      "batchMedianMs": 2213.6600000000035,
+      "confirmationMedianMs": 1877.875800000009,
+      "transactionsPerBlockMedian": 25
+    },
+    {
+      "validatorCount": 7,
+      "batchSize": 50,
+      "throughputMedianTps": 14.614977010200919,
+      "throughputP95Tps": 16.229255061916355,
+      "batchMedianMs": 3422.350650000022,
+      "confirmationMedianMs": 2644.2766500000143,
+      "transactionsPerBlockMedian": 50
+    },
+    {
+      "validatorCount": 7,
+      "batchSize": 100,
+      "throughputMedianTps": 8.179088339080678,
+      "throughputP95Tps": 10.984050790798161,
+      "batchMedianMs": 12226.403850000002,
+      "confirmationMedianMs": 10307.786399999983,
+      "transactionsPerBlockMedian": 100
+    }
+  ],
+  "faultTolerance": [
+    {
+      "validatorCount": 4,
+      "toleratedFaultCount": 1,
+      "withinThresholdObservationLimitMs": 180000,
+      "withinThresholdConfirmationMs": 619.4331999999995,
+      "belowQuorumObservationMs": 8006.655400000003,
+      "blockProductionRecoveryMs": 168539.0155,
+      "transactionRebroadcast": false,
+      "recoveryConfirmationMs": 171061.7225,
+      "reserveInvariantHolds": true
+    },
+    {
+      "validatorCount": 7,
+      "toleratedFaultCount": 2,
+      "withinThresholdObservationLimitMs": 180000,
+      "withinThresholdConfirmationMs": 2204.1707000000024,
+      "belowQuorumObservationMs": 8009.199399999998,
+      "blockProductionRecoveryMs": 100821.7939,
+      "transactionRebroadcast": false,
+      "recoveryConfirmationMs": 102961.20029999998,
+      "reserveInvariantHolds": true
+    }
+  ]
+}

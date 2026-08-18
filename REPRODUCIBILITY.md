@@ -55,7 +55,7 @@ pnpm benchmark
 Set-Location ..
 ```
 
-The 16 Python and 17 Solidity tests cover immutable multi-block preparation,
+The 36 Python and 17 Solidity tests cover immutable multi-block preparation,
 blind one-byte routing, deferred choice, QPS-interface privacy, transcript and
 recipient-label tampering, ordered token-specific eligibility, per-block
 thresholds, certificate timing, replay resistance, future-effective revocation,
@@ -89,6 +89,24 @@ The principal generated artifacts are:
 | `outputs/processed/api_latency.csv` | Local verification and controlled online-delay comparison |
 | `outputs/metadata/environment.json` | Runtime, platform, package, and configuration metadata |
 | `outputs/figures/` | Regenerated evaluation figures in PNG and PDF |
+
+Run the targeted adjacent-label calculation and empirical check:
+
+```powershell
+.\.venv\Scripts\python.exe -m qcurrency_experiments.security_analysis
+```
+
+Run the declared reserve and preparation-capacity sensitivity analysis:
+
+```powershell
+.\.venv\Scripts\python.exe -m qcurrency_experiments.capacity_model
+```
+
+The latter writes `reserve_capacity_summary.json` and
+`reserve_capacity_sensitivity.csv`. The file labels the workload, lock
+duration, token value, reserve coverage, and annual funding rate as illustrative
+inputs so that measured system results remain distinct from economic
+sensitivity assumptions.
 
 The committed outputs are the evidence used by the manuscript. Platform,
 package, processor, and stochastic differences can change regenerated timing or
@@ -137,10 +155,66 @@ deploys the Solidity contract, deposits reserve, binds the ordered recipient
 set, and activates the token. Recipient selection is enabled only after this
 stage. The second action performs routing, local verification, EIP-712 signing,
 Hardhat redemption, competing-label rejection checks, and the reserve-invariant
-check. Hardhat is a reproducible local EVM environment; no Besu network is
-executed.
+check. Hardhat is the deterministic contract-test environment. The Besu
+experiment in the next section executes the same contract under QBFT consensus.
 
-## 6. Optional IBM hardware evidence
+## 6. Besu QBFT experiment
+
+Docker Desktop must be running. From the repository root, execute:
+
+```powershell
+.\besu\run-experiments.ps1
+```
+
+The default command generates and evaluates four- and seven-validator networks.
+It allows up to 600 seconds for all Besu JVMs, peers, validators, and block
+production to become ready before measurement; this startup allowance is not
+included in the transaction-latency samples. The gate confirms block-height
+advancement over a five-second observation window, accommodating both tested
+validator topologies.
+For each topology it runs the connected smoke workflow, 50 measured latency
+repetitions after five warmups for every configured recipient count, ten
+measured throughput repetitions after two warmups for batches of 1, 10, 25,
+50, and 100 redemptions, and the QBFT quorum-loss/recovery sequence. The runner
+removes the network between topologies and writes topology-specific JSON files
+plus `outputs/processed/besu_experiment_manifest.json`.
+
+The within-threshold fault step uses a bounded 180-second observation window.
+This allowance covers proposer changes and increasing QBFT round timeouts on
+the controlled single host; the evidence records the actual settlement
+confirmation time separately.
+
+The recovery sequence records the time to the first committed block after the
+quorum-restoring validator restarts and the time until the transaction submitted
+during the pause commits. The same signed transaction is rebroadcast only if it
+is absent after block production resumes, and the resulting artifact states
+whether rebroadcast occurred.
+
+The Besu scripts supply explicit conservative gas limits for deployment and
+every state-changing contract operation. The measured token path uses
+1,000,000, 200,000, and 500,000 for preparation, activation, and redemption,
+respectively. This removes RPC gas-estimation traffic from the measured path.
+Actual gas use continues to be read from each committed receipt and reported
+in the raw and summarized evidence.
+
+Each submitting account uses one ethers `NonceManager`, and every topology
+artifact records this policy. This preserves deterministic nonce progression
+across sequential administration and lifecycle transactions.
+
+The experiment is complete only when the manifest includes smoke, latency,
+throughput, and fault artifacts for both validator counts. The saved metadata
+must be used when reporting the machine, software, consensus, repetition, and
+configuration scope. The manifest records SHA-256 hashes for every evidence
+artifact and for the Besu, contract, runner, dependency-lock, and experiment
+configuration sources that produced it. The runner then invokes
+`qcurrency_experiments.besu_evidence`, which writes
+`besu_evidence_summary.json` and three manuscript-oriented CSV files only after
+the topology, repetition, reserve, fault, recovery, and hash checks pass. These
+local multi-process measurements support controlled comparison of QBFT behavior;
+physical multi-host and
+wide-area performance remain separate deployment questions.
+
+## 7. Optional IBM hardware evidence
 
 Install the IBM extra only when hardware access is required:
 
@@ -160,7 +234,7 @@ spot-check. Re-execution requires a separately authorized IBM Quantum account
 and can produce different counts because hardware availability and calibration
 change over time.
 
-## 7. Integrity and secret handling
+## 8. Integrity and secret handling
 
 The repository must not contain IBM API keys, Qiskit credential stores,
 blockchain private keys, `.env` files, virtual environments, dependency
@@ -179,12 +253,15 @@ Hardhat validation commands. Experimental claims should be changed only when the
 corresponding configuration, implementation, raw evidence, processed artifact,
 and manuscript statement remain mutually consistent.
 
-## 8. Interpretation limits
+## 9. Interpretation limits
 
 The implementation demonstrates a logically separated two-stage protocol and
 configurable recipient policy in local processes. It does not physically
 validate spacelike separation, independent recipient infrastructure, QPS
 hardware protection, bounded revocation-message delivery, wide-area routing
-delay, production key custody, Besu deployment, or financial-network
-scalability. The empirical attack sweeps do not instantiate protocol-level
+delay, production key custody, wide-area validator communication, or
+financial-network scalability. The Besu experiment uses locally isolated
+validator processes and therefore evaluates QBFT function and controlled
+performance rather than production institutional latency. The empirical attack
+sweeps and the attack-specific calculation do not instantiate protocol-level
 unforgeability or privacy parameters.

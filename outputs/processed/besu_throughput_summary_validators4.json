@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-08-17T21:32:07.420Z",
+  "besuVersion": "besu/v26.7.1/linux-x86_64/openjdk-java-25",
+  "chainId": "4355592",
+  "validatorCount": 4,
+  "blockPeriodSeconds": 1,
+  "requestTimeoutSeconds": 2,
+  "nonceManagement": "ethers NonceManager per submitting signer",
+  "hostEnvironment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "processor": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16995729408,
+    "nodeVersion": "v24.17.0"
+  },
+  "batchSizes": [
+    1,
+    10,
+    25,
+    50,
+    100
+  ],
+  "repetitions": 10,
+  "warmups": 2,
+  "explicitGasLimits": {
+    "deployment": "8000000",
+    "grantRole": "200000",
+    "onboardRecipients": "2000000",
+    "depositReserve": "200000",
+    "createPreparingToken": "1000000",
+    "activateToken": "200000",
+    "redeemWithCertificate": "500000"
+  },
+  "totalMeasuredTransactions": 1860,
+  "reserveInvariantHolds": true,
+  "summary": {
+    "1": {
+      "batchSize": 1,
+      "throughputTransactionsPerSecond": {
+        "count": 10,
+        "mean": 1.013003038728669,
+        "standardDeviation": 0.29995182752774235,
+        "median": 0.87264607691779,
+        "p25": 0.867976640373366,
+        "p75": 0.881080392313659,
+        "p95": 1.583433090316962,
+        "minimum": 0.8579524210473599,
+        "maximum": 1.5980848551096372
+      },
+      "batchWallTimeMs": {
+        "count": 10,
+        "mean": 1045.2001700000008,
+        "standardDeviation": 217.82701784754735,
+        "median": 1145.93995,
+        "p25": 1134.9800250000026,
+        "p75": 1152.1056500000022,
+        "p95": 1159.999074999998,
+        "minimum": 625.7489999999998,
+        "maximum": 1165.5657999999967
+      },
+      "transactionsPerSettlementBlock": {
+        "count": 10,
+        "mean": 1,
+        "standardDeviation": 0,
+        "median": 1,
+        "p25": 1,
+        "p75": 1,
+        "p95": 1,
+        "minimum": 1,
+        "maximum": 1
+      },
+      "transactionConfirmationMs": {
+        "count": 10,
+        "mean": 997.2799500000004,
+        "standardDeviation": 221.47666951137103,
+        "median": 1099.9093500000017,
+        "p25": 1084.9217500000032,
+        "p75": 1106.2762999999977,
+        "p95": 1118.6460999999995,
+        "minimum": 576.2774000000027,
+        "maximum": 1121.9256999999998
+      },
+      "transactionGasUsed": {
+        "count": 10,
+        "mean": 96366.2,
+        "standardDeviation": 14.366627996854376,
+        "median": 96371,
+        "p25": 96365,
+        "p75": 96377,
+        "p95": 96377,
+        "minimum": 96341,
+        "maximum": 96377
+      }
+    },
+    "10": {
+      "batchSize": 10,
+      "throughputTransactionsPerSecond": {
+        "count": 10,
+        "mean": 10.64020345605153,
+        "standardDeviation": 2.071619300529185,
+        "median": 11.432363051958191,
+        "p25": 11.198711947163716,
+        "p75": 11.59691437858298,
+        "p95": 12.231791931763334,
+        "minimum": 6.77596937695504,
+        "maximum": 12.677878559869008
+      },
+      "batchWallTimeMs": {
+        "count": 10,
+        "mean": 985.0044699999999,
+        "standardDeviation": 258.81855124747653,
+        "median": 874.7321999999986,
+        "p25": 862.298550000005,
+        "p75": 892.9603749999951,
+        "p95": 1473.2401300000013,
+        "minimum": 788.7755000000034,
+        "maximum": 1475.8035999999993
+      },
+      "transactionsPerSettlementBlock": {
+        "count": 10,
+        "mean": 10,
+        "standardDeviation": 0,
+        "median": 10,
+        "p25": 10,
+        "p75": 10,
+        "p95": 10,
+        "minimum": 10,
+        "maximum": 10
+      },
+      "transactionConfirmationMs": {
+        "count": 100,
+        "mean": 821.493483,
+        "standardDeviation": 250.9724467697975,
+        "median": 723.8836999999985,
+        "p25": 680.1060750000033,
+        "p75": 772.7894500000002,
+        "p95": 1374.1118349999945,
+        "minimum": 598.7167000000045,
+        "maximum": 1405.1333999999915
+      },
+      "transactionGasUsed": {
+        "count": 100,
+        "mean": 105010.88,
+        "standardDeviation": 2895.685816709216,
+        "median": 105977,
+        "p25": 105965,
+        "p75": 105977,
+        "p95": 105977,
+        "minimum": 96353,
+        "maximum": 105977
+      }
+    },
+    "25": {
+      "batchSize": 25,
+      "throughputTransactionsPerSecond": {
+        "count": 10,
+        "mean": 12.235524234736168,
+        "standardDeviation": 3.2038855984046477,
+        "median": 11.298313831679238,
+        "p25": 10.249836302712767,
+        "p75": 12.0749868511435,
+        "p95": 18.132685695364085,
+        "minimum": 9.34801659953485,
+        "maximum": 18.870238802872134
+      },
+      "batchWallTimeMs": {
+        "count": 10,
+        "mean": 2145.6813799999973,
+        "standardDeviation": 441.4313086664481,
+        "median": 2212.7560499999963,
+        "p25": 2072.530375000002,
+        "p75": 2439.6740250000003,
+        "p95": 2606.142344999997,
+        "minimum": 1324.8374999999942,
+        "maximum": 2674.3640999999916
+      },
+      "transactionsPerSettlementBlock": {
+        "count": 10,
+        "mean": 22.5,
+        "standardDeviation": 5.270462766947299,
+        "median": 25,
+        "p25": 25,
+        "p75": 25,
+        "p95": 25,
+        "minimum": 12.5,
+        "maximum": 25
+      },
+      "transactionConfirmationMs": {
+        "count": 250,
+        "mean": 1590.4362983999997,
+        "standardDeviation": 431.50390167691614,
+        "median": 1634.4404500000092,
+        "p25": 1212.996325,
+        "p75": 1949.7684500000032,
+        "p95": 2185.393419999998,
+        "minimum": 534.5417000000016,
+        "maximum": 2361.469299999997
+      },
+      "transactionGasUsed": {
+        "count": 250,
+        "mean": 105595.832,
+        "standardDeviation": 1884.604933346823,
+        "median": 105977,
+        "p25": 105977,
+        "p75": 105989,
+        "p95": 105989,
+        "minimum": 96377,
+        "maximum": 105989
+      }
+    },
+    "50": {
+      "batchSize": 50,
+      "throughputTransactionsPerSecond": {
+        "count": 10,
+        "mean": 13.658443851861591,
+        "standardDeviation": 2.3195497297568073,
+        "median": 13.721141189909858,
+        "p25": 12.945295443251661,
+        "p75": 14.755609621383984,
+        "p95": 16.602341764607978,
+        "minimum": 8.48822548162914,
+        "maximum": 16.791400465598603
+      },
+      "batchWallTimeMs": {
+        "count": 10,
+        "mean": 3781.864110000007,
+        "standardDeviation": 816.293172174747,
+        "median": 3644.167949999988,
+        "p25": 3390.724475000032,
+        "p75": 3862.887450000024,
+        "p95": 5061.987370000001,
+        "minimum": 2977.7147000000114,
+        "maximum": 5890.512699999992
+      },
+      "transactionsPerSettlementBlock": {
+        "count": 10,
+        "mean": 35,
+        "standardDeviation": 12.909944487358056,
+        "median": 25,
+        "p25": 25,
+        "p75": 50,
+        "p95": 50,
+        "minimum": 25,
+        "maximum": 50
+      },
+      "transactionConfirmationMs": {
+        "count": 500,
+        "mean": 2817.732040000001,
+        "standardDeviation": 692.2318158671033,
+        "median": 2761.2098499999847,
+        "p25": 2448.160149999989,
+        "p75": 3097.4761750000253,
+        "p95": 4162.996464999957,
+        "minimum": 166.78010000000359,
+        "maximum": 5430.231899999984
+      },
+      "transactionGasUsed": {
+        "count": 500,
+        "mean": 105790.616,
+        "standardDeviation": 1344.9742912905338,
+        "median": 105989,
+        "p25": 105977,
+        "p75": 105989,
+        "p95": 105989,
+        "minimum": 96377,
+        "maximum": 105989
+      }
+    },
+    "100": {
+      "batchSize": 100,
+      "throughputTransactionsPerSecond": {
+        "count": 10,
+        "mean": 7.17333173882029,
+        "standardDeviation": 1.3835662930939856,
+        "median": 7.278277551524267,
+        "p25": 6.1006403235339235,
+        "p75": 7.991988309140541,
+        "p95": 9.090356597492356,
+        "minimum": 5.259734333659055,
+        "maximum": 9.457501092152228
+      },
+      "batchWallTimeMs": {
+        "count": 10,
+        "mean": 14421.986119999998,
+        "standardDeviation": 2807.924363625511,
+        "median": 13795.347000000009,
+        "p25": 12513.115775000027,
+        "p75": 16391.7641,
+        "p95": 18373.499264999995,
+        "minimum": 10573.617599999998,
+        "maximum": 19012.367100000032
+      },
+      "transactionsPerSettlementBlock": {
+        "count": 10,
+        "mean": 75,
+        "standardDeviation": 26.352313834736496,
+        "median": 75,
+        "p25": 50,
+        "p75": 100,
+        "p95": 100,
+        "minimum": 50,
+        "maximum": 100
+      },
+      "transactionConfirmationMs": {
+        "count": 1000,
+        "mean": 10568.976481700007,
+        "standardDeviation": 3778.6504995866903,
+        "median": 10643.785900000017,
+        "p25": 8553.522150000004,
+        "p75": 12934.373724999983,
+        "p95": 16727.714664999883,
+        "minimum": 568.3168999999762,
+        "maximum": 18217.212300000014
+      },
+      "transactionGasUsed": {
+        "count": 1000,
+        "mean": 105886.424,
+        "standardDeviation": 955.8919382553673,
+        "median": 105989,
+        "p25": 105977,
+        "p75": 105989,
+        "p95": 105989,
+        "minimum": 96365,
+        "maximum": 105989
+      }
+    }
+  }
+}

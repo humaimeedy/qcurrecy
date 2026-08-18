@@ -277,6 +277,105 @@ def plot_multi_recipient_scaling(records: list[dict], output: Path) -> None:
     _save(figure, output)
 
 
+def plot_targeted_adjacent_security(
+    analytic_records: list[dict],
+    empirical_records: list[dict],
+    output: Path,
+) -> None:
+    """Plot the calibrated pair-aware attack calculation and Monte Carlo check."""
+    figure, axes = plt.subplots(1, 2, figsize=(10.0, 4.0))
+    calculated_pair = sorted(
+        [row for row in analytic_records if int(row["recipient_count"]) == 2],
+        key=lambda row: int(row["token_size"]),
+    )
+    axes[0].plot(
+        [int(row["token_size"]) for row in calculated_pair],
+        [float(row["adjacent_conflict_probability"]) for row in calculated_pair],
+        marker="o",
+        markersize=3.5,
+        color="#1f77b4",
+        label="Targeted adjacent pair",
+    )
+    for tolerance in (1e-3, 1e-6, 1e-9):
+        axes[0].axhline(
+            tolerance,
+            color="#777777",
+            linewidth=0.8,
+            linestyle="--",
+        )
+        axes[0].annotate(
+            f"$10^{{{int(np.log10(tolerance))}}}$",
+            (64, tolerance),
+            xytext=(4, 3),
+            textcoords="offset points",
+            fontsize=7,
+            color="#555555",
+        )
+
+    axes[0].set_xscale("log", base=2)
+    axes[0].set_yscale("log")
+    axes[0].set_xlabel("States per QT1 block, $N$")
+    axes[0].set_ylabel("Calculated conflicting-acceptance probability")
+    axes[0].set_title("(a) Pair-aware calculation under moderate noise")
+    axes[0].legend(fontsize=8)
+
+    empirical = sorted(
+        [row for row in empirical_records if int(row["recipient_count"]) == 2],
+        key=lambda row: int(row["token_size"]),
+    )
+    x_values = [int(row["token_size"]) for row in empirical]
+    analytic_values = [float(row["analytic_conflict_probability"]) for row in empirical]
+    observed_nonzero = [row for row in empirical if float(row["dual_accept_rate"]) > 0.0]
+    observed_zero = [row for row in empirical if float(row["dual_accept_rate"]) == 0.0]
+    axes[1].plot(
+        x_values,
+        analytic_values,
+        color="#1f77b4",
+        marker="o",
+        label="Calculated",
+    )
+    if observed_nonzero:
+        centers = [float(row["dual_accept_rate"]) for row in observed_nonzero]
+        axes[1].errorbar(
+            [int(row["token_size"]) for row in observed_nonzero],
+            centers,
+            yerr=[
+                [
+                    center - float(row["dual_ci_low"])
+                    for center, row in zip(centers, observed_nonzero)
+                ],
+                [
+                    float(row["dual_ci_high"]) - center
+                    for center, row in zip(centers, observed_nonzero)
+                ],
+            ],
+            fmt="s",
+            capsize=3,
+            color="#b22222",
+            label="10,000-trial estimate (95% Wilson interval)",
+        )
+    if observed_zero:
+        axes[1].scatter(
+            [int(row["token_size"]) for row in observed_zero],
+            [float(row["dual_ci_high"]) for row in observed_zero],
+            marker="v",
+            facecolors="none",
+            edgecolors="#b22222",
+            label="95% upper endpoint (zero observed)",
+        )
+    axes[1].set_xscale("log", base=2)
+    axes[1].set_yscale("log")
+    axes[1].set_xlabel("States per QT1 block, $N$")
+    axes[1].set_ylabel("Conflicting-acceptance probability")
+    axes[1].set_title("(b) Calculation and empirical check ($J=2$)")
+    axes[1].legend(fontsize=7.5)
+
+    for axis in axes:
+        axis.grid(True, which="both", alpha=0.22)
+    figure.tight_layout()
+    _save(figure, output)
+
+
 def generate_all(output_root: Path) -> None:
     size_records = read_csv(output_root / "processed" / "size_attack_sweep.csv")
     noise_records = read_csv(output_root / "processed" / "noise_loss_sweep.csv")

@@ -1,0 +1,26 @@
+{
+  "status": "illustrative sensitivity analysis",
+  "interpretation": "Inputs are declared workload assumptions rather than measured demand, market prices, or production deployment results.",
+  "baseline": {
+    "transactions": 1000,
+    "operating_window_hours": 8,
+    "transaction_rate_per_hour": 125.0,
+    "recipient_count": 5,
+    "route_width": 3,
+    "token_size": 2048,
+    "states_per_token": 6144,
+    "total_prepared_states": 6144000,
+    "operating_window_state_rate_per_second": 213.33333333333334,
+    "preparation_window_hours": 1,
+    "preparation_window_state_rate_per_second": 1706.6666666666667,
+    "token_value_units": 100000,
+    "reserve_coverage_factor": 1.0,
+    "lock_duration_hours": 2,
+    "average_concurrent_tokens": 250.0,
+    "average_locked_reserve_units": 25000000.0,
+    "annual_funding_rate": 0.05,
+    "opportunity_cost_per_token_units": 1.1415525114155252,
+    "opportunity_cost_for_workload_units": 1141.5525114155253
+  },
+  "sensitivityFile": "reserve_capacity_sensitivity.csv"
+}

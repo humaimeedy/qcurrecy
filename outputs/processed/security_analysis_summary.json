@@ -1,0 +1,85 @@
+{
+  "profile": "moderate",
+  "targetedPair": [
+    0,
+    1
+  ],
+  "targetedPairHammingDistance": 1,
+  "targetedPairTrials": 10000,
+  "breidbartMismatchProbability": 0.1594375,
+  "honestMismatchProbability": 0.017437499999999995,
+  "riskCrossings": [
+    {
+      "recipient_count": 2,
+      "route_width": 1,
+      "illustrative_risk_tolerance": 0.001,
+      "smallest_evaluated_token_size": 192
+    },
+    {
+      "recipient_count": 2,
+      "route_width": 1,
+      "illustrative_risk_tolerance": 1e-06,
+      "smallest_evaluated_token_size": 512
+    },
+    {
+      "recipient_count": 2,
+      "route_width": 1,
+      "illustrative_risk_tolerance": 1e-09,
+      "smallest_evaluated_token_size": 768
+    },
+    {
+      "recipient_count": 3,
+      "route_width": 2,
+      "illustrative_risk_tolerance": 0.001,
+      "smallest_evaluated_token_size": 192
+    },
+    {
+      "recipient_count": 3,
+      "route_width": 2,
+      "illustrative_risk_tolerance": 1e-06,
+      "smallest_evaluated_token_size": 512
+    },
+    {
+      "recipient_count": 3,
+      "route_width": 2,
+      "illustrative_risk_tolerance": 1e-09,
+      "smallest_evaluated_token_size": 768
+    },
+    {
+      "recipient_count": 5,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 0.001,
+      "smallest_evaluated_token_size": 192
+    },
+    {
+      "recipient_count": 5,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 1e-06,
+      "smallest_evaluated_token_size": 512
+    },
+    {
+      "recipient_count": 5,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 1e-09,
+      "smallest_evaluated_token_size": 768
+    },
+    {
+      "recipient_count": 7,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 0.001,
+      "smallest_evaluated_token_size": 192
+    },
+    {
+      "recipient_count": 7,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 1e-06,
+      "smallest_evaluated_token_size": 512
+    },
+    {
+      "recipient_count": 7,
+      "route_width": 3,
+      "illustrative_risk_tolerance": 1e-09,
+      "smallest_evaluated_token_size": 768
+    }
+  ]
+}

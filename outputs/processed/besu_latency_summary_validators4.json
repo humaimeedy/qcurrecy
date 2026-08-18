@@ -1,0 +1,322 @@
+{
+  "generatedAt": "2026-08-17T21:17:22.392Z",
+  "clientVersion": "besu/v26.7.1/linux-x86_64/openjdk-java-25",
+  "chainId": "4355592",
+  "validatorCount": 4,
+  "peerCount": 4,
+  "blockPeriodSeconds": 1,
+  "requestTimeoutSeconds": 2,
+  "nonceManagement": "ethers NonceManager per submitting signer",
+  "explicitGasLimits": {
+    "deployment": "8000000",
+    "grantRole": "200000",
+    "onboardRecipients": "2000000",
+    "depositReserve": "200000",
+    "createPreparingToken": "1000000",
+    "activateToken": "200000",
+    "redeemWithCertificate": "500000"
+  },
+  "hostEnvironment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "processor": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16995729408,
+    "nodeVersion": "v24.17.0"
+  },
+  "contractAddress": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+  "contractDeploymentMs": 1395.3306000000011,
+  "tokenSizePerBlock": 2048,
+  "repetitions": 50,
+  "warmups": 5,
+  "recipientCounts": [
+    2,
+    3,
+    5,
+    7
+  ],
+  "reserveInvariantHolds": true,
+  "summary": {
+    "2": {
+      "recipientCount": 2,
+      "routeWidth": 1,
+      "operationalAssuranceMs": {
+        "count": 50,
+        "mean": 101.29489999999933,
+        "standardDeviation": 20.481665420156048,
+        "median": 96.01755000000048,
+        "p25": 86.79525000000103,
+        "p75": 108.14152499999182,
+        "p95": 138.88978000000097,
+        "minimum": 72.18439999999828,
+        "maximum": 167.86149999999907
+      },
+      "localVerificationMs": {
+        "count": 50,
+        "mean": 14.11704799999934,
+        "standardDeviation": 5.137379521492378,
+        "median": 15.524899999996705,
+        "p25": 10.170874999996158,
+        "p75": 17.87250000000131,
+        "p95": 20.495089999996708,
+        "minimum": 4.346799999999348,
+        "maximum": 22.80649999997695
+      },
+      "settlementConfirmationMs": {
+        "count": 50,
+        "mean": 926.3155060000006,
+        "standardDeviation": 348.0945135826121,
+        "median": 1095.7160000000003,
+        "p25": 581.8821500000086,
+        "p75": 1115.5542500000047,
+        "p95": 1683.4927349999994,
+        "minimum": 546.8583999999973,
+        "maximum": 1716.10070000001
+      },
+      "settlementTotalMs": {
+        "count": 50,
+        "mean": 990.7396999999999,
+        "standardDeviation": 353.5969807792631,
+        "median": 1140.9130999999907,
+        "p25": 641.0135500000106,
+        "p75": 1173.800050000009,
+        "p95": 1749.7016050000034,
+        "minimum": 592.6457999999984,
+        "maximum": 1817.9870999999985
+      },
+      "stageTwoTotalMs": {
+        "count": 50,
+        "mean": 1092.064353999998,
+        "standardDeviation": 357.249768277811,
+        "median": 1230.6782999999996,
+        "p25": 736.6227750000016,
+        "p75": 1267.6506000000063,
+        "p95": 1834.1893100000007,
+        "minimum": 684.7078000000038,
+        "maximum": 1954.9447
+      },
+      "assuranceLeadMs": {
+        "count": 50,
+        "mean": 990.7694539999986,
+        "standardDeviation": 353.5949938221012,
+        "median": 1140.9288499999966,
+        "p25": 641.035899999999,
+        "p75": 1173.8179,
+        "p95": 1749.726795,
+        "minimum": 592.664300000004,
+        "maximum": 1818.0126999999993
+      }
+    },
+    "3": {
+      "recipientCount": 3,
+      "routeWidth": 2,
+      "operationalAssuranceMs": {
+        "count": 50,
+        "mean": 94.02044399999664,
+        "standardDeviation": 13.049341192633758,
+        "median": 95.95994999998948,
+        "p25": 88.57792499999778,
+        "p75": 103.59002499999042,
+        "p95": 108.83324000000721,
+        "minimum": 52.44239999999991,
+        "maximum": 120.87660000001779
+      },
+      "localVerificationMs": {
+        "count": 50,
+        "mean": 14.198867999998038,
+        "standardDeviation": 5.549029665292216,
+        "median": 16.750800000008894,
+        "p25": 8.82657499997731,
+        "p75": 18.456800000014482,
+        "p95": 20.03823999998276,
+        "minimum": 4.49830000003567,
+        "maximum": 21.96779999998398
+      },
+      "settlementConfirmationMs": {
+        "count": 50,
+        "mean": 902.5136820000073,
+        "standardDeviation": 259.4610497625572,
+        "median": 1086.416499999992,
+        "p25": 579.5124499999802,
+        "p75": 1105.162424999995,
+        "p95": 1119.070825000023,
+        "minimum": 556.69650000002,
+        "maximum": 1168.0733000000182
+      },
+      "settlementTotalMs": {
+        "count": 50,
+        "mean": 949.7380960000004,
+        "standardDeviation": 260.5611342085616,
+        "median": 1130.7669500000047,
+        "p25": 625.9078750000044,
+        "p75": 1157.0044500000004,
+        "p95": 1166.2382200000109,
+        "minimum": 595.7285000000265,
+        "maximum": 1249.9331999999995
+      },
+      "stageTwoTotalMs": {
+        "count": 50,
+        "mean": 1043.7796139999946,
+        "standardDeviation": 260.4617614144379,
+        "median": 1224.491949999996,
+        "p25": 719.1199500000002,
+        "p75": 1246.9990749999997,
+        "p95": 1272.0557900000233,
+        "minimum": 689.6637999999803,
+        "maximum": 1357.1438999999955
+      },
+      "assuranceLeadMs": {
+        "count": 50,
+        "mean": 949.7591699999979,
+        "standardDeviation": 260.5616086134965,
+        "median": 1130.7896499999915,
+        "p25": 625.9236250000249,
+        "p75": 1157.0204499999745,
+        "p95": 1166.260225000026,
+        "minimum": 595.7417000000132,
+        "maximum": 1249.982799999998
+      }
+    },
+    "5": {
+      "recipientCount": 5,
+      "routeWidth": 3,
+      "operationalAssuranceMs": {
+        "count": 50,
+        "mean": 93.42709400000517,
+        "standardDeviation": 15.84913819501462,
+        "median": 92.83655000003637,
+        "p25": 84.43065000000934,
+        "p75": 102.23359999993409,
+        "p95": 112.76165000000908,
+        "minimum": 67.8574999999837,
+        "maximum": 151.92370000004303
+      },
+      "localVerificationMs": {
+        "count": 50,
+        "mean": 13.481437999993796,
+        "standardDeviation": 5.253925179342151,
+        "median": 15.381649999995716,
+        "p25": 9.6887749999878,
+        "p75": 17.13572499997099,
+        "p95": 20.8009299999976,
+        "minimum": 3.8008000000263564,
+        "maximum": 23.17190000001574
+      },
+      "settlementConfirmationMs": {
+        "count": 50,
+        "mean": 901.0471560000022,
+        "standardDeviation": 259.62247482447145,
+        "median": 1088.4071499999845,
+        "p25": 580.8623750000261,
+        "p75": 1104.3918249999697,
+        "p95": 1122.9120250000065,
+        "minimum": 546.9868000000133,
+        "maximum": 1128.2812999999733
+      },
+      "settlementTotalMs": {
+        "count": 50,
+        "mean": 947.8297700000007,
+        "standardDeviation": 260.34198946557353,
+        "median": 1129.6555000000226,
+        "p25": 623.0414499999606,
+        "p75": 1155.2695250000106,
+        "p95": 1167.6877849999669,
+        "minimum": 577.4238000000478,
+        "maximum": 1199.8904999999795
+      },
+      "stageTwoTotalMs": {
+        "count": 50,
+        "mean": 1041.2783280000044,
+        "standardDeviation": 255.35883164639603,
+        "median": 1218.192550000007,
+        "p25": 723.978724999979,
+        "p75": 1243.5935249999748,
+        "p95": 1264.074975000025,
+        "minimum": 683.6619000000064,
+        "maximum": 1309.3721999999834
+      },
+      "assuranceLeadMs": {
+        "count": 50,
+        "mean": 947.8512339999993,
+        "standardDeviation": 260.34066205174014,
+        "median": 1129.6744500000204,
+        "p25": 623.0689500000444,
+        "p75": 1155.2917750000051,
+        "p95": 1167.702079999994,
+        "minimum": 577.4493000000366,
+        "maximum": 1199.9088999999803
+      }
+    },
+    "7": {
+      "recipientCount": 7,
+      "routeWidth": 3,
+      "operationalAssuranceMs": {
+        "count": 50,
+        "mean": 89.69804600000614,
+        "standardDeviation": 12.329459525738944,
+        "median": 88.49420000001555,
+        "p25": 83.60790000006091,
+        "p75": 99.36129999993136,
+        "p95": 108.18830500001786,
+        "minimum": 61.2837999999756,
+        "maximum": 117.419799999916
+      },
+      "localVerificationMs": {
+        "count": 50,
+        "mean": 13.911892000003718,
+        "standardDeviation": 4.947814355022137,
+        "median": 14.746350000030361,
+        "p25": 10.643949999997858,
+        "p75": 17.43742500001099,
+        "p95": 20.943909999984314,
+        "minimum": 3.982399999978952,
+        "maximum": 22.60029999993276
+      },
+      "settlementConfirmationMs": {
+        "count": 50,
+        "mean": 878.100148000007,
+        "standardDeviation": 265.9638552421054,
+        "median": 1085.6884999999893,
+        "p25": 572.4968749999243,
+        "p75": 1104.1408750000119,
+        "p95": 1118.1839749999986,
+        "minimum": 552.0106000000378,
+        "maximum": 1139.110400000005
+      },
+      "settlementTotalMs": {
+        "count": 50,
+        "mean": 921.9765900000208,
+        "standardDeviation": 266.4432410722111,
+        "median": 1129.400100000028,
+        "p25": 619.3666249999951,
+        "p75": 1147.3131500000018,
+        "p95": 1162.7298800000397,
+        "minimum": 586.5141000000294,
+        "maximum": 1185.9493000000948
+      },
+      "stageTwoTotalMs": {
+        "count": 50,
+        "mean": 1011.7001899999985,
+        "standardDeviation": 270.043128195671,
+        "median": 1218.1078500000294,
+        "p25": 705.1707999999926,
+        "p75": 1241.070949999994,
+        "p95": 1264.0910449999792,
+        "minimum": 652.0426000000443,
+        "maximum": 1271.8117000000784
+      },
+      "assuranceLeadMs": {
+        "count": 50,
+        "mean": 922.0021439999924,
+        "standardDeviation": 266.4434666956956,
+        "median": 1129.4259999999776,
+        "p25": 619.3853749999835,
+        "p75": 1147.3378499999235,
+        "p95": 1162.7567849999991,
+        "minimum": 586.5304000000469,
+        "maximum": 1185.9810999999754
+      }
+    }
+  }
+}

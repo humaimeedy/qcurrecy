@@ -1,0 +1,3 @@
+validatorCount,toleratedFaultCount,withinThresholdObservationLimitMs,withinThresholdConfirmationMs,belowQuorumObservationMs,blockProductionRecoveryMs,transactionRebroadcast,recoveryConfirmationMs,reserveInvariantHolds
+4,1,180000,619.4331999999995,8006.655400000003,168539.0155,False,171061.7225,True
+7,2,180000,2204.1707000000024,8009.199399999998,100821.7939,False,102961.20029999998,True

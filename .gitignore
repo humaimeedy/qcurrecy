@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.pytest-tmp-*/
 .coverage
 htmlcov/
 
@@ -18,6 +19,7 @@ hardhat/artifacts/
 hardhat/cache/
 hardhat/types/
 hardhat/typechain-types/
+besu/runtime/
 
 # Local deployment, runtime, and temporary files
 dashboard/.openai/
@@ -45,3 +47,4 @@ Thumbs.db
 # Local supplementary archives are not part of the repository
 QCurrency_Supplementary_S1.zip
 QCurrency_Supplementary_S1_SHA256.txt
+outputs/archive/

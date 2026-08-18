@@ -1,8 +1,8 @@
 # Q-Currency Research Prototype
 
 This repository contains the reproducible prototype and evaluation package for
-**Q-Currency: A Quantum-Assisted Architecture for Blockchain-Based Settlement
-Verification**.
+**Q-Currency: A Two-Level Assurance Architecture Integrating Quantum S-Tokens
+with Blockchain Settlement**.
 
 Q-Currency combines advance quantum S-token evidence with a reserve-backed,
 permissioned settlement contract. An issuer locks reserve and prepares a
@@ -43,6 +43,7 @@ the contract rejects every alternative label.
 | `tests/` | Python protocol, API, privacy, routing, and tampering tests |
 | `configs/experiment.yaml` | Authoritative random seed, recipient counts, token sizes, thresholds, and repetitions |
 | `hardhat/` | Solidity contract, tests, gas benchmark, and API-to-contract run |
+| `besu/` | Reproducible four- and seven-validator Besu QBFT experiment |
 | `dashboard/` | Local two-stage Next.js interface connected to FastAPI and Hardhat |
 | `outputs/` | Saved calibration, processed results, metadata, and generated figures |
 | `EXPERIMENTS.md` | Experiment definitions and metric boundaries |
@@ -62,13 +63,17 @@ The prototype evaluates:
 - local verification latency, throughput, preparation time, and transcript size;
 - ordered label-to-address policy, replay protection, certificate timing,
   revocation-safe claiming, single redemption, and reserve conservation; and
+- exact attack-specific finite-size calculation and a targeted adjacent-label
+  Monte Carlo check;
+- local four- and seven-validator Besu QBFT latency, batched throughput, and
+  quorum-loss/recovery behavior; and
 - a limited shallow-circuit IBM Quantum spot-check.
 
-The implementation is a research prototype. Contract execution uses a local
-Hardhat chain as a reproducible stand-in for a permissioned EVM ledger; a Besu
-deployment is outside the executed scope. Physical multi-site separation,
-production custody, wide-area quantum communication, and financial-scale
-operation remain future validation work.
+The implementation is a research prototype. Hardhat provides deterministic
+contract testing, while the controlled Docker experiment executes the same
+settlement contract on local four- and seven-validator Besu QBFT networks.
+Physical multi-site separation, production custody, wide-area quantum
+communication, and financial-scale operation remain future validation work.
 
 ## Prerequisites and installation
 
@@ -161,7 +166,7 @@ pnpm benchmark
 Set-Location ..
 ```
 
-The current suites contain 16 Python tests and 17 Solidity tests.
+The current suites contain 36 Python tests and 17 Solidity tests.
 
 ## Regenerate local experiments
 
@@ -173,6 +178,48 @@ This preserves the original two-recipient size, attack, noise, loss, threshold,
 throughput, and API comparisons and adds the \(J=\{2,3,5,7\}\) security and
 resource grid at every configured \(N\). Generated artifacts are written under
 `outputs/`.
+
+Run the pair-aware finite-size calculation and its 10,000-trial empirical check:
+
+```powershell
+.\.venv\Scripts\python.exe -m qcurrency_experiments.security_analysis
+```
+
+Run the declared reserve and quantum-preparation capacity sensitivity model:
+
+```powershell
+.\.venv\Scripts\python.exe -m qcurrency_experiments.capacity_model
+```
+
+## Run the Besu QBFT experiment
+
+Start Docker Desktop, then run the complete four- and seven-validator matrix
+from the repository root:
+
+```powershell
+.\besu\run-experiments.ps1
+```
+
+The script starts the FastAPI protocol service, generates each QBFT network,
+checks live validator participation and block production, and executes the
+smoke, latency, batched-throughput, and quorum-loss/recovery experiments. The
+default matrix uses 50 measured latency repetitions plus 5 warmups for each
+recipient count and 10 measured throughput repetitions plus 2 warmups for each
+batch size. The fault test allows a bounded 180-second window for an
+in-threshold settlement to accommodate QBFT proposer changes and increasing
+round timeouts, while recording the actual confirmation time. Results and a
+SHA-256 evidence manifest are written to
+`outputs/processed/`. The manifest hashes both the evidence artifacts and the
+Besu, contract, runner, dependency-lock, and experiment-configuration sources.
+The runner then validates the complete evidence matrix, repetition counts,
+reserve invariants, QBFT fault-threshold behavior, quorum-loss observation,
+recovery of block production, commitment of the pending settlement, and every
+recorded hash. If the RPC transaction pool no longer retains the paused
+transaction after block production resumes, the runner rebroadcasts the
+identical signed transaction and records that action explicitly. Each
+submitting account uses a recorded ethers `NonceManager` policy for deterministic
+sequential submission. The runner writes manuscript-ready latency,
+throughput, and fault-tolerance summaries only after these checks pass.
 
 ## Run the independent API-to-contract flow
 
